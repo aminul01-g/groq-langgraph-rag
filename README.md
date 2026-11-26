@@ -2,6 +2,13 @@
 
 A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGraph**, **Groq**, **Pinecone**, and **Streamlit**. Combines document-based knowledge retrieval with real-time web search capabilities for comprehensive answers.
 
+## What this demonstrates
+- Router-based orchestration: a LangGraph agent chooses between document retrieval, web search, or a direct answer.
+- A documented indexing pipeline: PDF extraction, 1,000-character chunks with 200-character overlap, 384-dimensional embeddings, Pinecone storage.
+- A FastAPI service and Streamlit client that expose execution traces, packaged with Docker Compose.
+
+**Evaluation status:** the response-time figures below are illustrative; no retrieval or answer-quality benchmark has been published yet.
+
 ##  Features
 
 - 📚 **Document Upload & Indexing** - Upload PDF documents and automatically index them in Pinecone vector database
@@ -54,8 +61,8 @@ A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGr
 
 ```bash
 # Clone the repository
-git clone <repository-url>
-cd RAG_Chatbot
+git clone https://github.com/aminul01-g/groq-langgraph-rag.git
+cd groq-langgraph-rag
 
 # Create .env file with your API keys
 cat > .env << EOF
