@@ -1,0 +1,5 @@
+{"question": "How is routing handled?", "reference_answer": "The alpha protocol handles routing."}
+{"question": "What protocol handles ingestion?", "reference_answer": "The alpha protocol handles ingestion."}
+{"question": "Who manages retrieval?", "reference_answer": "The alpha protocol manages retrieval."}
+{"question": "Explain the approval step.", "reference_answer": "The alpha protocol handles the approval step."}
+{"question": "What governs execution?", "reference_answer": "The alpha protocol governs execution."}
