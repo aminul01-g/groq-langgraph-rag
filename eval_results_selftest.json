@@ -1,0 +1,54 @@
+{
+  "questions": 5,
+  "token_f1_mean": 0.526,
+  "context_overlap_mean": 0.4591,
+  "latency_p50_s": 0.0,
+  "latency_p95_s": 0.006,
+  "routes": {
+    "rag_lookup": 5
+  },
+  "rows": [
+    {
+      "question": "How is routing handled?",
+      "answer": "Based on the document, how is routing handled? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.4211,
+      "context_overlap": 0.5455,
+      "latency_s": 0.006
+    },
+    {
+      "question": "What protocol handles ingestion?",
+      "answer": "Based on the document, what protocol handles ingestion? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.5263,
+      "context_overlap": 0.4167,
+      "latency_s": 0.001
+    },
+    {
+      "question": "Who manages retrieval?",
+      "answer": "Based on the document, who manages retrieval? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.5556,
+      "context_overlap": 0.4167,
+      "latency_s": 0.0
+    },
+    {
+      "question": "Explain the approval step.",
+      "answer": "Based on the document, explain the approval step. is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.5714,
+      "context_overlap": 0.5,
+      "latency_s": 0.0
+    },
+    {
+      "question": "What governs execution?",
+      "answer": "Based on the document, what governs execution? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.5556,
+      "context_overlap": 0.4167,
+      "latency_s": 0.0
+    }
+  ],
+  "mode": "self_test_mock",
+  "warning": "Mock responses; NOT metrics for the actual RAG system."
+}
