@@ -427,3 +427,7 @@ For issues, questions, or suggestions:
 ---
 
 **Made with ❤️ for intelligent document Q&A**
+
+## Evaluation
+
+A labelled-set evaluation harness and its protocol are in [EVALUATION.md](EVALUATION.md). Real metrics require the service credentials to be configured.
