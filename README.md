@@ -7,7 +7,14 @@ A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGr
 - A documented indexing pipeline: PDF extraction, 1,000-character chunks with 200-character overlap, 384-dimensional embeddings, Pinecone storage.
 - A FastAPI service and Streamlit client that expose execution traces, packaged with Docker Compose.
 
-**Evaluation status:** the response-time figures below are illustrative; no retrieval or answer-quality benchmark has been published yet.
+## Evaluation
+
+No real-system metrics exist yet. A labelled evaluation set and harness are in place — see [EVALUATION.md](EVALUATION.md) for the full protocol, exact metric definitions, and what was actually run:
+
+- **Dataset:** 50 hand-written questions grounded in the repo's own `ARCHITECTURE.md` (`eval/labelled_dataset.jsonl`): 40 answerable, 10 unanswerable (facts deliberately absent from the corpus, to test refusal behaviour).
+- **What was run:** only the harness self-test (mock answers) and a dry run against a stopped backend. The self-test numbers in `eval_results_selftest.json` (token F1 0.2236, context overlap 0.6716) describe the mock, not this system — do not quote them as performance.
+- **What is still missing:** a real run, which needs Groq, Pinecone, and Tavily credentials and a running backend. Commands are in EVALUATION.md: clear the index (`DELETE /clear-knowledge-base/`), upload `eval/corpus/architecture.pdf`, then `python eval/evaluate_rag.py --base-url http://127.0.0.1:8000 --dataset eval/labelled_dataset.jsonl --out eval_results.json`.
+- **Known limit:** chunk-level precision@k/recall@k cannot be measured from the current trace — it exposes only a 200-character retrieved-content summary per retrieval node, with no chunk IDs or scores.
 
 ##  Features
 
@@ -16,9 +23,9 @@ A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGr
 - 🌐 **Web Search Integration** - Real-time web search via Tavily API for current information
 - 🤖 **Intelligent Routing** - LLM-powered agent that decides between RAG, web search, or direct answer
 - 💬 **Interactive Chat** - Beautiful Streamlit UI with conversation history and session management
-- 📊 **Execution Tracing** - View detailed traces of how the agent processed your query
-- 🚀 **Production Ready** - Docker support, health checks, and error handling
-- ⚡ **Fast Processing** - Groq API integration for rapid LLM responses
+- 📊 **Execution Tracing** - View a per-node trace of how the agent processed your query (routing decision, a 200-character retrieved-content summary, and the judge's sufficiency verdict). The trace carries no chunk IDs or similarity scores, so it cannot show retrieval precision/recall.
+- 🚀 **Containerised** - Docker Compose setup with a backend health check. No authentication or rate limiting is built in — see [Security Considerations](#-security-considerations) before exposing it.
+- ⚡ **Groq LLM** - Groq API integration for LLM responses
 
 ## 🏗️ Architecture
 
@@ -139,9 +146,9 @@ streamlit run streamlit_app.py
    - Track all uploaded documents
 
 3. **Trace Tab** 📊
-   - View detailed execution traces
+   - View the per-node execution trace
    - Understand agent decision-making
-   - See routing decisions and data flow
+   - See routing decisions and data flow (each retrieval step shows a 200-character content summary, not the full chunks)
 
 ### API Endpoints
 
@@ -223,7 +230,7 @@ DOC_SOURCE_DIR=data
 
 - **Vector Database**: Pinecone serverless
 - **Embedding Model**: sentence-transformers/all-MiniLM-L6-v2 (384 dimensions)
-- **LLM Model**: llama-3.1-70b-versatile (via Groq)
+- **LLM Model**: llama-3.3-70b-versatile (via Groq)
 - **Chunk Size**: 1000 characters with 200 character overlap
 
 ### Frontend Configuration (frontend/.streamlit/config.toml)
@@ -235,7 +242,7 @@ DOC_SOURCE_DIR=data
 ## 📁 Project Structure
 
 ```
-RAG_Chatbot/
+groq-langgraph-rag/
 ├── backend/
 │   ├── agent.py              # LangGraph RAG agent
 │   ├── config.py             # Configuration & API keys
@@ -264,7 +271,7 @@ RAG_Chatbot/
 1. **User Input** → Frontend sends query to backend
 2. **Router Node** → LLM decides: RAG, Web Search, or Direct Answer
 3. **RAG Node** (if selected) → Retrieves relevant document chunks
-4. **Judge Node** → Evaluates if chunks are sufficient
+4. **Judge step** (inside the RAG node) → An LLM judge evaluates if the retrieved chunks are sufficient to answer; if not, the agent falls back to web search (when enabled)
 5. **Web Node** (if needed) → Performs web search via Tavily
 6. **Answer Node** → Generates final response using context
 7. **Response** → Returns answer with execution trace
@@ -346,13 +353,9 @@ docker-compose down -v
 docker-compose up -d --build
 ```
 
-## 📊 Performance Metrics
+## 📊 Performance
 
-- **Response Time**: ~2-5 seconds (RAG only), ~5-10 seconds (with web search)
-- **Chunk Retrieval**: <100ms (Pinecone)
-- **Embedding Generation**: ~200ms (HuggingFace)
-- **LLM Inference**: ~1-3 seconds (Groq)
-- **Max Concurrent Users**: Limited by Pinecone/Groq API quotas
+No latency or throughput figures have been measured for this system. The figures previously listed here (~100 ms retrieval, ~200 ms embedding generation, 1–3 s LLM inference, 2–10 s end-to-end) were unmeasured estimates from the documentation, not results, and have been removed. The evaluation harness records per-request latency when a real run is made — see [EVALUATION.md](EVALUATION.md).
 
 ## 🔐 Security Considerations
 
@@ -427,7 +430,3 @@ For issues, questions, or suggestions:
 ---
 
 **Made with ❤️ for intelligent document Q&A**
-
-## Evaluation
-
-A labelled-set evaluation harness and its protocol are in [EVALUATION.md](EVALUATION.md). Real metrics require the service credentials to be configured.
