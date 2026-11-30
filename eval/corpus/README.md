@@ -17,8 +17,8 @@ directory's copy of the project's own architecture document.
   Markdown source: `python eval/corpus/make_pdf.py` (requires `fpdf2`).
 
 Why this document: it is a real project document with specific, checkable
-facts (ports, chunk sizes, component names, latency figures), so the
+facts (ports, chunk sizes, component names), so the
 questions test retrieval of stated facts rather than general knowledge.
 Its limits are the dataset's limits: it says nothing about model names,
-index names, API keys, costs, or version numbers, which is exactly what the
-10 unanswerable questions probe.
+index names, API keys, costs, version numbers, or measured latency, which
+is exactly what the 15 unanswerable questions probe.

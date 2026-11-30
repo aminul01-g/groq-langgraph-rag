@@ -8,7 +8,7 @@ performance claim.
 
 - Harness: [`eval/evaluate_rag.py`](eval/evaluate_rag.py)
 - Labelled dataset: [`eval/labelled_dataset.jsonl`](eval/labelled_dataset.jsonl)
-  (50 questions; the format-only sample is
+  (55 questions; the format-only sample is
   [`eval/sample_dataset.jsonl`](eval/sample_dataset.jsonl))
 - Corpus: [`eval/corpus/architecture.md`](eval/corpus/architecture.md) and
   [`eval/corpus/architecture.pdf`](eval/corpus/architecture.pdf)
@@ -18,7 +18,7 @@ performance claim.
 
 ## The dataset
 
-50 questions, written by hand against the corpus (the repo's own
+55 questions, written by hand against the corpus (the repo's own
 `ARCHITECTURE.md`, copied verbatim to `eval/corpus/`).
 
 - **40 answerable questions** — 5 per corpus section (System Architecture,
@@ -30,19 +30,39 @@ performance claim.
   `"answerable": true`. Reference answers were checked mechanically: every
   answerable reference answer's content words are present in the corpus
   text, and there are no duplicate questions.
-- **10 unanswerable questions** — `"answerable": false`,
+- **15 unanswerable questions** — `"answerable": false`,
   `"reference_answer": null`. Each asks for a fact that is *not* in the
   corpus but is plausible to ask about this system: the Groq model name,
   the embedding model, the Pinecone index name and region, the Tavily
   result cap, the maximum upload size, whether the API needs
   authentication, running costs, the LangGraph version, and the judge's
-  sufficiency threshold. (Several of these answers exist in the code, not
-  in the corpus — that is the point: the test is whether the system says
-  the information is not in the provided documents instead of answering
-  from general knowledge.) They test the router/judge/abstention behaviour,
+  sufficiency threshold — plus, since the 2026-12-01 re-grounding, the
+  measured latency of any component, the measured document processing
+  time per page, and how many concurrent users the system can serve.
+  (Several of these answers exist in the code, not in the corpus — that
+  is the point: the test is whether the system says the information is
+  not in the provided documents instead of answering from general
+  knowledge.) They test the router/judge/abstention behaviour,
   not retrieval.
 
-Limitations of the dataset: 50 questions over a single short document is a
+**Re-grounded 2026-12-01:** the corpus document's Performance
+Characteristics section was corrected — its latency table (~100 ms
+retrieval, ~200 ms embedding, 1–3 s inference, 2–5 s web search, 2–10 s
+end-to-end, ~1–5 s document processing per page, concurrent users limited
+by API quotas) was removed as unmeasured estimates, and the section now
+states that no latency or throughput figures have been measured. The
+corpus copy (`eval/corpus/architecture.md`) was re-copied byte-identical
+from the corrected `ARCHITECTURE.md` and the PDF regenerated. The five
+dataset questions that had asked for those figures were moved to the
+unanswerable set (reworded to ask for *measured* values — the correct
+behaviour is now to refuse rather than repeat the removed estimates), and
+five new answerable questions were added about the corrected section
+(whether anything has been measured, what the old figures were, what
+records per-request latency, whether a real run has been made, where the
+protocol is documented). The dataset grew from 50 to 55 questions; the
+answerable count stays 40 (5 per corpus section).
+
+Limitations of the dataset: 55 questions over a single short document is a
 smoke test, not a benchmark. All reference answers are short factual
 statements, so token F1 rewards concise answers and penalises correct
 answers phrased differently. The corpus is the project's own documentation,
@@ -96,20 +116,22 @@ All runs below were done in this environment on 2026-12-01, with no API
 keys present (`GROQ_API_KEY`, `PINECONE_API_KEY`, `TAVILY_API_KEY` all
 absent — checked by name only, values never read).
 
-### 1. Self-test on the new 50-question dataset (mock — NOT system performance)
+### 1. Self-test on the new 55-question dataset (mock — NOT system performance)
 
 ```bash
 python eval/evaluate_rag.py --self-test --dataset eval/labelled_dataset.jsonl --out eval_results_selftest.json
 ```
 
-Result: 50 questions, 0 errors, token F1 (answerable) **0.2236**, context
-overlap **0.6716**, all 50 routed to `rag_lookup`, abstention-marker rate
+Result: 55 questions, 0 errors, token F1 (answerable) **0.2392**, context
+overlap **0.6742**, all 55 routed to `rag_lookup`, abstention-marker rate
 **0.0**, judge sufficiency rate **1.0** (the mock always reports
-"Sufficient"), latency p50 0.001 s / p95 0.003 s. The mock answers every
+"Sufficient"), latency p50 0.001 s / p95 0.002 s. The mock answers every
 question with a canned sentence, so the low F1 only shows the harness
 scoring real-length reference answers against generic text. **These numbers
 describe the mock, not the RAG system, and must never be quoted as system
-performance.**
+performance.** (Previous run on the 50-question set: F1 0.2236, overlap
+0.6716 — the change comes from the five new answerable reference answers
+after the 2026-12-01 re-grounding, not from any harness change.)
 
 ### 2. Self-test regression on the original 5-question sample
 
@@ -193,11 +215,12 @@ python eval/evaluate_rag.py --base-url http://127.0.0.1:8000 \
 Then record `eval_results.json` plus the model, index, chunk count, and git
 HEAD next to it, and update the Status line at the top of this file. Until
 then, the honest statement is: **no real-system metrics exist for this
-project.** Do not quote the self-test numbers (F1 0.2236 / overlap 0.6716
+project.** Do not quote the self-test numbers (F1 0.2392 / overlap 0.6742
 on the new set, or 0.526 / 0.4591 on the sample) as system performance, and
-do not quote the latency figures in the README or ARCHITECTURE.md
-(~100 ms retrieval, 1–3 s inference, 2–10 s end-to-end) as measured — they
-are illustrative estimates from the documentation, not results.
+do not quote latency figures for this system as measured — the figures
+formerly listed in ARCHITECTURE.md (~100 ms retrieval, 1–3 s inference,
+2–10 s end-to-end) were unmeasured estimates and have been removed from
+the documentation.
 
 ## Limitations and threats to validity
 
@@ -207,7 +230,7 @@ are illustrative estimates from the documentation, not results.
   refusal phrased unusually scores 0, and an answer that merely contains
   "not mentioned" while still hallucinating scores 1.
 - Token F1 punishes correct answers phrased differently from the reference.
-- 50 questions over one short document is a smoke test, not a benchmark;
+- 55 questions over one short document is a smoke test, not a benchmark;
   results will not generalise to other documents.
 - Answer quality depends on the Groq model and Pinecone index state; both
   must be recorded when real results are produced.
