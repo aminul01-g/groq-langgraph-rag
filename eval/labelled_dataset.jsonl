@@ -1,0 +1,50 @@
+{"question": "Which port does the Streamlit frontend run on?", "reference_answer": "The Streamlit frontend runs on port 8501.", "source_section": "System Architecture", "answerable": true}
+{"question": "Which port does the FastAPI backend run on?", "reference_answer": "The FastAPI backend runs on port 8000.", "source_section": "System Architecture", "answerable": true}
+{"question": "What three API endpoints does the backend expose?", "reference_answer": "POST /chat/, POST /upload-document/, and GET /health.", "source_section": "System Architecture", "answerable": true}
+{"question": "Which vector database does the system use to store embeddings?", "reference_answer": "Pinecone Vector Database.", "source_section": "System Architecture", "answerable": true}
+{"question": "Which three LLM roles does Groq provide in the architecture?", "reference_answer": "Router LLM, Judge LLM, and Answer LLM.", "source_section": "System Architecture", "answerable": true}
+{"question": "How many documents does the RAG node retrieve from Pinecone for a query?", "reference_answer": "K=3 documents.", "source_section": "Query Processing Flow", "answerable": true}
+{"question": "What does the judge node evaluate after retrieval?", "reference_answer": "The judge evaluates if the retrieved information is sufficient to answer the user's question.", "source_section": "Query Processing Flow", "answerable": true}
+{"question": "If the retrieved content is not sufficient, where does the query go next?", "reference_answer": "If the retrieved content is not sufficient, the query is diverted to web search (if enabled), and then to the answer node.", "source_section": "Query Processing Flow", "answerable": true}
+{"question": "What is the first node a user query enters?", "reference_answer": "The router node.", "source_section": "Query Processing Flow", "answerable": true}
+{"question": "Besides the response itself, what does the agent return to the user?", "reference_answer": "The response plus trace events and execution steps.", "source_section": "Query Processing Flow", "answerable": true}
+{"question": "Which file type does the document upload pipeline accept?", "reference_answer": "PDF documents only; the pipeline checks the PDF type during file validation.", "source_section": "Document Processing Pipeline", "answerable": true}
+{"question": "How is text extracted from an uploaded document?", "reference_answer": "Text is extracted with the PyPDF loader, page by page.", "source_section": "Document Processing Pipeline", "answerable": true}
+{"question": "What chunk size and overlap does the text splitting step use?", "reference_answer": "Chunk size 1KB with 200-character overlap.", "source_section": "Document Processing Pipeline", "answerable": true}
+{"question": "What dimensionality are the embedding vectors?", "reference_answer": "384-dim vectors generated with HuggingFace embeddings.", "source_section": "Document Processing Pipeline", "answerable": true}
+{"question": "What is sent to the frontend after a document has been indexed?", "reference_answer": "A confirmation summary is sent to the frontend.", "source_section": "Document Processing Pipeline", "answerable": true}
+{"question": "What fields does each stored chat message have?", "reference_answer": "Each message has a role (user or assistant), content, a timestamp, and optionally trace_events.", "source_section": "Session State Management", "answerable": true}
+{"question": "What is a session_id in this system?", "reference_answer": "A session_id is unique per browser session.", "source_section": "Session State Management", "answerable": true}
+{"question": "What does the uploaded_documents list track?", "reference_answer": "It tracks all PDF uploads.", "source_section": "Session State Management", "answerable": true}
+{"question": "Where is the chat session state stored?", "reference_answer": "Session state is stored in Streamlit session state.", "source_section": "Session State Management", "answerable": true}
+{"question": "What values can a chat message role take?", "reference_answer": "A message role is either user or assistant.", "source_section": "Session State Management", "answerable": true}
+{"question": "What fields are included in a POST /chat request?", "reference_answer": "The request includes session_id, query, and enable_web_search.", "source_section": "Data Flow Diagram", "answerable": true}
+{"question": "What four steps does the FastAPI backend perform for a chat request?", "reference_answer": "Parse the request, call the agent logic, stream the response, and return events.", "source_section": "Data Flow Diagram", "answerable": true}
+{"question": "In what format are the response and trace events returned to the frontend?", "reference_answer": "They are returned as JSON.", "source_section": "Data Flow Diagram", "answerable": true}
+{"question": "Which component performs semantic search over the stored document chunks?", "reference_answer": "The Pinecone Vector Database performs semantic search.", "source_section": "Data Flow Diagram", "answerable": true}
+{"question": "What HTTP method and path does the frontend use to send a chat query?", "reference_answer": "POST /chat.", "source_section": "Data Flow Diagram", "answerable": true}
+{"question": "What is the name of the Docker network the services run on?", "reference_answer": "The Docker network is called rag-network.", "source_section": "Docker Container Network", "answerable": true}
+{"question": "Which port is the backend service exposed on in Docker?", "reference_answer": "The backend service is exposed on port 8000.", "source_section": "Docker Container Network", "answerable": true}
+{"question": "Which port is the frontend service exposed on in Docker?", "reference_answer": "The frontend service is exposed on port 8501.", "source_section": "Docker Container Network", "answerable": true}
+{"question": "How does the frontend reach the backend inside the Docker network?", "reference_answer": "The frontend reaches the backend at backend:8000, by container name.", "source_section": "Docker Container Network", "answerable": true}
+{"question": "What does the backend container's /app volume hold?", "reference_answer": "The /app volume holds the SQLite database.", "source_section": "Docker Container Network", "answerable": true}
+{"question": "Which Streamlit version is listed in the technology stack?", "reference_answer": "Streamlit 1.31.1.", "source_section": "Technology Stack", "answerable": true}
+{"question": "Which framework and server make up the API layer?", "reference_answer": "FastAPI + Uvicorn.", "source_section": "Technology Stack", "answerable": true}
+{"question": "Which three entries are shown in the row directly below the API layer in the stack diagram?", "reference_answer": "LangGraph, LangChain, and Groq.", "source_section": "Technology Stack", "answerable": true}
+{"question": "Which component provides persistence for the checkpointer in the technology stack?", "reference_answer": "SQLite.", "source_section": "Technology Stack", "answerable": true}
+{"question": "Which web search service does the system use?", "reference_answer": "Tavily Search.", "source_section": "Technology Stack", "answerable": true}
+{"question": "What is the stated latency for vector retrieval?", "reference_answer": "About 100ms for vector retrieval with Pinecone.", "source_section": "Performance Characteristics", "answerable": true}
+{"question": "What is the stated latency range for LLM inference?", "reference_answer": "LLM inference takes 1-3 seconds with Groq.", "source_section": "Performance Characteristics", "answerable": true}
+{"question": "What is the stated end-to-end latency range for a query?", "reference_answer": "End-to-end latency is 2-10 seconds.", "source_section": "Performance Characteristics", "answerable": true}
+{"question": "How long does document processing take per page?", "reference_answer": "Document processing takes about 1-5 seconds per page.", "source_section": "Performance Characteristics", "answerable": true}
+{"question": "What limits the number of concurrent users the system can serve?", "reference_answer": "Concurrent users are limited by API quotas.", "source_section": "Performance Characteristics", "answerable": true}
+{"question": "What is the name of the Groq model used for routing?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "Which embedding model generates the document vectors?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "What is the name of the Pinecone index that stores the embeddings?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "In which cloud region is the Pinecone index hosted?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "How many results does a Tavily web search return at most?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "What is the maximum upload file size in megabytes?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "Does the API require authentication, and if so what kind?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "What does it cost per month to run this system?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "What version of LangGraph does the project use?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}
+{"question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?", "reference_answer": null, "source_section": "Not in corpus (unanswerable)", "answerable": false}

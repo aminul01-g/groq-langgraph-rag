@@ -1,52 +1,530 @@
 {
-  "questions": 5,
-  "token_f1_mean": 0.526,
-  "context_overlap_mean": 0.4591,
-  "latency_p50_s": 0.0,
-  "latency_p95_s": 0.006,
+  "questions": 50,
+  "errors": 0,
+  "token_f1_mean": 0.2236,
+  "context_overlap_mean": 0.6716,
+  "latency_p50_s": 0.002,
+  "latency_p95_s": 0.005,
   "routes": {
-    "rag_lookup": 5
+    "rag_lookup": 50
+  },
+  "answerable": {
+    "n": 40,
+    "token_f1_mean": 0.2236,
+    "context_overlap_mean": 0.6716,
+    "routes": {
+      "rag_lookup": 40
+    },
+    "judge_sufficient_rate": 1.0,
+    "judge_sufficient_n": 40
+  },
+  "unanswerable": {
+    "n": 10,
+    "routes": {
+      "rag_lookup": 10
+    },
+    "abstention_marker_rate": 0.0
   },
   "rows": [
     {
-      "question": "How is routing handled?",
-      "answer": "Based on the document, how is routing handled? is handled by the alpha protocol.",
+      "question": "Which port does the Streamlit frontend run on?",
+      "answer": "Based on the document, which port does the streamlit frontend run on? is handled by the alpha protocol.",
       "route": "rag_lookup",
-      "token_f1": 0.4211,
-      "context_overlap": 0.5455,
-      "latency_s": 0.006
+      "token_f1": 0.4,
+      "context_overlap": 0.6667,
+      "latency_s": 0.043,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
     },
     {
-      "question": "What protocol handles ingestion?",
-      "answer": "Based on the document, what protocol handles ingestion? is handled by the alpha protocol.",
+      "question": "Which port does the FastAPI backend run on?",
+      "answer": "Based on the document, which port does the fastapi backend run on? is handled by the alpha protocol.",
       "route": "rag_lookup",
-      "token_f1": 0.5263,
-      "context_overlap": 0.4167,
-      "latency_s": 0.001
+      "token_f1": 0.4,
+      "context_overlap": 0.6667,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
     },
     {
-      "question": "Who manages retrieval?",
-      "answer": "Based on the document, who manages retrieval? is handled by the alpha protocol.",
+      "question": "What three API endpoints does the backend expose?",
+      "answer": "Based on the document, what three api endpoints does the backend expose? is handled by the alpha protocol.",
       "route": "rag_lookup",
-      "token_f1": 0.5556,
-      "context_overlap": 0.4167,
-      "latency_s": 0.0
+      "token_f1": 0.0769,
+      "context_overlap": 0.625,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
     },
     {
-      "question": "Explain the approval step.",
-      "answer": "Based on the document, explain the approval step. is handled by the alpha protocol.",
+      "question": "Which vector database does the system use to store embeddings?",
+      "answer": "Based on the document, which vector database does the system use to store embeddings? is handled by the alpha protocol.",
       "route": "rag_lookup",
-      "token_f1": 0.5714,
-      "context_overlap": 0.5,
-      "latency_s": 0.0
+      "token_f1": 0.1739,
+      "context_overlap": 0.6667,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
     },
     {
-      "question": "What governs execution?",
-      "answer": "Based on the document, what governs execution? is handled by the alpha protocol.",
+      "question": "Which three LLM roles does Groq provide in the architecture?",
+      "answer": "Based on the document, which three llm roles does groq provide in the architecture? is handled by the alpha protocol.",
       "route": "rag_lookup",
-      "token_f1": 0.5556,
-      "context_overlap": 0.4167,
-      "latency_s": 0.0
+      "token_f1": 0.0741,
+      "context_overlap": 0.6667,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "How many documents does the RAG node retrieve from Pinecone for a query?",
+      "answer": "Based on the document, how many documents does the rag node retrieve from pinecone for a query? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.0769,
+      "context_overlap": 0.7143,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What does the judge node evaluate after retrieval?",
+      "answer": "Based on the document, what does the judge node evaluate after retrieval? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.303,
+      "context_overlap": 0.625,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "If the retrieved content is not sufficient, where does the query go next?",
+      "answer": "Based on the document, if the retrieved content is not sufficient, where does the query go next? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.4889,
+      "context_overlap": 0.7368,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the first node a user query enters?",
+      "answer": "Based on the document, what is the first node a user query enters? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1818,
+      "context_overlap": 0.6875,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Besides the response itself, what does the agent return to the user?",
+      "answer": "Based on the document, besides the response itself, what does the agent return to the user? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1333,
+      "context_overlap": 0.6667,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which file type does the document upload pipeline accept?",
+      "answer": "Based on the document, which file type does the document upload pipeline accept? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3226,
+      "context_overlap": 0.6875,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "How is text extracted from an uploaded document?",
+      "answer": "Based on the document, how is text extracted from an uploaded document? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3571,
+      "context_overlap": 0.6667,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What chunk size and overlap does the text splitting step use?",
+      "answer": "Based on the document, what chunk size and overlap does the text splitting step use? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.2143,
+      "context_overlap": 0.6842,
+      "latency_s": 0.003,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What dimensionality are the embedding vectors?",
+      "answer": "Based on the document, what dimensionality are the embedding vectors? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.087,
+      "context_overlap": 0.5714,
+      "latency_s": 0.002,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is sent to the frontend after a document has been indexed?",
+      "answer": "Based on the document, what is sent to the frontend after a document has been indexed? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.4,
+      "context_overlap": 0.7778,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What fields does each stored chat message have?",
+      "answer": "Based on the document, what fields does each stored chat message have? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1212,
+      "context_overlap": 0.5882,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is a session_id in this system?",
+      "answer": "Based on the document, what is a session_id in this system? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3077,
+      "context_overlap": 0.625,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What does the uploaded_documents list track?",
+      "answer": "Based on the document, what does the uploaded_documents list track? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.0,
+      "context_overlap": 0.6,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Where is the chat session state stored?",
+      "answer": "Based on the document, where is the chat session state stored? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.32,
+      "context_overlap": 0.6429,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What values can a chat message role take?",
+      "answer": "Based on the document, what values can a chat message role take? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3077,
+      "context_overlap": 0.5882,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What fields are included in a POST /chat request?",
+      "answer": "Based on the document, what fields are included in a post /chat request? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1379,
+      "context_overlap": 0.6111,
+      "latency_s": 0.003,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What four steps does the FastAPI backend perform for a chat request?",
+      "answer": "Based on the document, what four steps does the fastapi backend perform for a chat request? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.2286,
+      "context_overlap": 0.7,
+      "latency_s": 0.004,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "In what format are the response and trace events returned to the frontend?",
+      "answer": "Based on the document, in what format are the response and trace events returned to the frontend? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1429,
+      "context_overlap": 0.7,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which component performs semantic search over the stored document chunks?",
+      "answer": "Based on the document, which component performs semantic search over the stored document chunks? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.2963,
+      "context_overlap": 0.7059,
+      "latency_s": 0.002,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What HTTP method and path does the frontend use to send a chat query?",
+      "answer": "Based on the document, what http method and path does the frontend use to send a chat query? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.0769,
+      "context_overlap": 0.7273,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the name of the Docker network the services run on?",
+      "answer": "Based on the document, what is the name of the docker network the services run on? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.2759,
+      "context_overlap": 0.75,
+      "latency_s": 0.002,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which port is the backend service exposed on in Docker?",
+      "answer": "Based on the document, which port is the backend service exposed on in docker? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.5,
+      "context_overlap": 0.75,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which port is the frontend service exposed on in Docker?",
+      "answer": "Based on the document, which port is the frontend service exposed on in docker? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.5,
+      "context_overlap": 0.75,
+      "latency_s": 0.002,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "How does the frontend reach the backend inside the Docker network?",
+      "answer": "Based on the document, how does the frontend reach the backend inside the docker network? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3125,
+      "context_overlap": 0.6471,
+      "latency_s": 0.004,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What does the backend container's /app volume hold?",
+      "answer": "Based on the document, what does the backend container's /app volume hold? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3077,
+      "context_overlap": 0.6471,
+      "latency_s": 0.003,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which Streamlit version is listed in the technology stack?",
+      "answer": "Based on the document, which streamlit version is listed in the technology stack? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.087,
+      "context_overlap": 0.6875,
+      "latency_s": 0.005,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which framework and server make up the API layer?",
+      "answer": "Based on the document, which framework and server make up the api layer? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.0,
+      "context_overlap": 0.6471,
+      "latency_s": 0.005,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+      "answer": "Based on the document, which three entries are shown in the row directly below the api layer in the stack diagram? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.0,
+      "context_overlap": 0.7273,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which component provides persistence for the checkpointer in the technology stack?",
+      "answer": "Based on the document, which component provides persistence for the checkpointer in the technology stack? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.0,
+      "context_overlap": 0.6667,
+      "latency_s": 0.003,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which web search service does the system use?",
+      "answer": "Based on the document, which web search service does the system use? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1,
+      "context_overlap": 0.625,
+      "latency_s": 0.003,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the stated latency for vector retrieval?",
+      "answer": "Based on the document, what is the stated latency for vector retrieval? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.24,
+      "context_overlap": 0.6667,
+      "latency_s": 0.002,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the stated latency range for LLM inference?",
+      "answer": "Based on the document, what is the stated latency range for llm inference? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1481,
+      "context_overlap": 0.6875,
+      "latency_s": 0.002,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the stated end-to-end latency range for a query?",
+      "answer": "Based on the document, what is the stated end-to-end latency range for a query? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3333,
+      "context_overlap": 0.7222,
+      "latency_s": 0.004,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "How long does document processing take per page?",
+      "answer": "Based on the document, how long does document processing take per page? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.2963,
+      "context_overlap": 0.625,
+      "latency_s": 0.011,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What limits the number of concurrent users the system can serve?",
+      "answer": "Based on the document, what limits the number of concurrent users the system can serve? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.2143,
+      "context_overlap": 0.6667,
+      "latency_s": 0.003,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the name of the Groq model used for routing?",
+      "answer": "Based on the document, what is the name of the groq model used for routing? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.7059,
+      "latency_s": 0.002,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Which embedding model generates the document vectors?",
+      "answer": "Based on the document, which embedding model generates the document vectors? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.6429,
+      "latency_s": 0.003,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the name of the Pinecone index that stores the embeddings?",
+      "answer": "Based on the document, what is the name of the pinecone index that stores the embeddings? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.7059,
+      "latency_s": 0.002,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "In which cloud region is the Pinecone index hosted?",
+      "answer": "Based on the document, in which cloud region is the pinecone index hosted? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.6875,
+      "latency_s": 0.002,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "How many results does a Tavily web search return at most?",
+      "answer": "Based on the document, how many results does a tavily web search return at most? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.65,
+      "latency_s": 0.003,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the maximum upload file size in megabytes?",
+      "answer": "Based on the document, what is the maximum upload file size in megabytes? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.6875,
+      "latency_s": 0.002,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Does the API require authentication, and if so what kind?",
+      "answer": "Based on the document, does the api require authentication, and if so what kind? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.6667,
+      "latency_s": 0.002,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What does it cost per month to run this system?",
+      "answer": "Based on the document, what does it cost per month to run this system? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.6316,
+      "latency_s": 0.002,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What version of LangGraph does the project use?",
+      "answer": "Based on the document, what version of langgraph does the project use? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.625,
+      "latency_s": 0.001,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+      "answer": "Based on the document, what numeric threshold does the judge use to decide whether retrieved content is sufficient? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.7619,
+      "latency_s": 0.001,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
     }
   ],
   "mode": "self_test_mock",
