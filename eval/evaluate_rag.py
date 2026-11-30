@@ -4,16 +4,27 @@
 Requires a running backend (with its own credentials) for a real run:
 
     python eval/evaluate_rag.py --base-url http://localhost:8000 \
-        --dataset eval/sample_dataset.jsonl --out eval_results.json
+        --dataset eval/labelled_dataset.jsonl --out eval_results.json
 
 Use --self-test to exercise the full harness against a local mock /chat/
 endpoint. That mode needs no API keys and verifies the evaluation logic; its
 numbers are NOT results for the actual RAG system.
 
-Metrics: token F1 vs reference answers, lexical overlap with the retrieved
-context summary (a groundedness proxy, not faithfulness), route distribution,
-answer length, and response latency percentiles. Chunk-level precision/recall
-is not available because the API trace exposes only a 200-char content summary.
+Dataset schema (one JSON object per line):
+    {"question": str,
+     "reference_answer": str | null,   # null = unanswerable from the corpus
+     "source_section": str,            # corpus section, or "Not in corpus (unanswerable)"
+     "answerable": bool}
+
+Metrics: token F1 vs reference answers (answerable questions only),
+lexical overlap with the retrieved context summary (a groundedness proxy,
+not faithfulness), route distribution overall and per subset, the judge's
+sufficiency verdict rate for answerable questions that went through
+rag_lookup, an abstention-marker rate for unanswerable questions (a weak
+lexical heuristic — see ABSTENTION_MARKERS), answer length, and response
+latency percentiles over successful requests. Chunk-level precision/recall
+is not available because the API trace exposes only a 200-char content
+summary, not retrieved chunk IDs or scores.
 """
 import argparse
 import json
@@ -21,6 +32,7 @@ import re
 import statistics
 import threading
 import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,12 +40,40 @@ from pathlib import Path
 
 TOKEN = re.compile(r"[a-z0-9]+")
 
+# Lexical markers of an abstention ("this is not in the documents") in an
+# answer. Heuristic only: it detects the *words* of a refusal, not whether
+# the refusal is correct. Reported separately and never as a quality score.
+ABSTENTION_MARKERS = (
+    "not in the provided document",
+    "not in the documents",
+    "not in the provided",
+    "no information",
+    "does not contain",
+    "do not contain",
+    "don't know",
+    "do not know",
+    "cannot answer",
+    "can't answer",
+    "not mentioned",
+    "not specified",
+    "not available in",
+    "is not covered",
+    "not covered in",
+    "no mention",
+    "not stated in",
+)
+
 
 def tokens(text):
     return TOKEN.findall(str(text).lower())
 
 
 def token_f1(pred, ref):
+    """SQuAD-style token F1. Returns None when there is no reference answer
+    (unanswerable question) so the item is excluded from F1 means instead of
+    being scored against the literal word 'none'."""
+    if ref is None:
+        return None
     p, r = Counter(tokens(pred)), Counter(tokens(ref))
     overlap = sum((p & r).values())
     if not overlap:
@@ -48,6 +88,15 @@ def overlap_ratio(pred, context):
     return len(p & c) / len(p) if p else 0.0
 
 
+def abstains(answer):
+    lowered = str(answer).lower()
+    return any(marker in lowered for marker in ABSTENTION_MARKERS)
+
+
+class BackendError(Exception):
+    """The backend did not return a usable /chat/ response."""
+
+
 def chat(base_url, session_id, question, enable_web_search=False):
     payload = json.dumps({"session_id": session_id, "query": question,
                           "enable_web_search": enable_web_search}).encode()
@@ -55,8 +104,13 @@ def chat(base_url, session_id, question, enable_web_search=False):
         base_url.rstrip("/") + "/chat/", data=payload,
         headers={"Content-Type": "application/json"})
     started = time.time()
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        body = json.load(resp)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            body = json.load(resp)
+    except urllib.error.HTTPError as e:
+        raise BackendError(f"HTTP {e.code}: {e.read(200).decode(errors='replace')}")
+    except urllib.error.URLError as e:
+        raise BackendError(f"connection failed: {e.reason}")
     latency = time.time() - started
     return body.get("response", ""), body.get("trace_events", []), latency
 
@@ -76,29 +130,97 @@ def context_of(events):
     return ""
 
 
+def sufficiency_of(events):
+    """The judge's verdict from the rag_lookup trace event, if present."""
+    for e in events:
+        if e.get("node_name") == "rag_lookup":
+            return (e.get("details") or {}).get("sufficiency_verdict")
+    return None
+
+
+def _percentile(sorted_values, pct):
+    if not sorted_values:
+        return None
+    idx = min(len(sorted_values) - 1, int(pct * len(sorted_values)))
+    return round(sorted_values[idx], 3)
+
+
 def evaluate(base_url, dataset):
-    rows, latencies, f1s, overlaps, routes = [], [], [], [], Counter()
+    rows, latencies, routes = [], [], Counter()
+    f1s, overlaps = [], []
+    errors = []
+    answerable_rows, unanswerable_rows = [], []
+    judge_sufficient, judge_total = 0, 0
+    abstentions = 0
+
     for i, item in enumerate(dataset):
-        answer, events, latency = chat(base_url, f"eval-{i}", item["question"])
+        answerable = item.get("answerable", item.get("reference_answer") is not None)
+        try:
+            answer, events, latency = chat(base_url, f"eval-{i}", item["question"])
+        except BackendError as e:
+            errors.append({"question": item["question"], "error": str(e)})
+            rows.append({"question": item["question"], "answer": None,
+                         "route": "error", "token_f1": None,
+                         "context_overlap": None, "latency_s": None,
+                         "error": str(e)})
+            routes["error"] += 1
+            (answerable_rows if answerable else unanswerable_rows).append(rows[-1])
+            continue
         route = route_of(events)
-        f1 = token_f1(answer, item.get("reference_answer", ""))
+        f1 = token_f1(answer, item.get("reference_answer"))
         ov = overlap_ratio(answer, context_of(events))
-        latencies.append(latency); f1s.append(f1); overlaps.append(ov)
+        verdict = sufficiency_of(events)
+        if answerable and route == "rag_lookup" and verdict is not None:
+            judge_total += 1
+            if verdict == "Sufficient":
+                judge_sufficient += 1
+        if f1 is not None:
+            f1s.append(f1)
+            overlaps.append(ov)
+        did_abstain = (not answerable) and abstains(answer)
+        if did_abstain:
+            abstentions += 1
+        latencies.append(latency)
         routes[route] += 1
-        rows.append({"question": item["question"], "answer": answer[:300],
-                     "route": route, "token_f1": round(f1, 4),
-                     "context_overlap": round(ov, 4), "latency_s": round(latency, 3)})
+        row = {"question": item["question"], "answer": answer[:300],
+               "route": route, "token_f1": round(f1, 4) if f1 is not None else None,
+               "context_overlap": round(ov, 4), "latency_s": round(latency, 3),
+               "answerable": answerable,
+               "sufficiency_verdict": verdict}
+        rows.append(row)
+        (answerable_rows if answerable else unanswerable_rows).append(row)
+
     latencies.sort()
-    return {
+    n_unanswerable = len(unanswerable_rows)
+    result = {
         "questions": len(dataset),
-        "token_f1_mean": round(statistics.mean(f1s), 4),
-        "context_overlap_mean": round(statistics.mean(overlaps), 4),
-        "latency_p50_s": round(latencies[len(latencies) // 2], 3),
-        "latency_p95_s": round(latencies[min(len(latencies) - 1,
-                                             int(0.95 * len(latencies)))], 3),
+        "errors": len(errors),
+        "token_f1_mean": round(statistics.mean(f1s), 4) if f1s else None,
+        "context_overlap_mean": round(statistics.mean(overlaps), 4) if overlaps else None,
+        "latency_p50_s": _percentile(latencies, 0.50),
+        "latency_p95_s": _percentile(latencies, 0.95),
         "routes": dict(routes),
+        "answerable": {
+            "n": len(answerable_rows),
+            "token_f1_mean": round(statistics.mean(f1s), 4) if f1s else None,
+            "context_overlap_mean": round(statistics.mean(overlaps), 4) if overlaps else None,
+            "routes": dict(Counter(r["route"] for r in answerable_rows)),
+            # Share of answerable rag_lookup questions the judge called sufficient.
+            "judge_sufficient_rate": round(judge_sufficient / judge_total, 4) if judge_total else None,
+            "judge_sufficient_n": judge_total,
+        },
+        "unanswerable": {
+            "n": n_unanswerable,
+            "routes": dict(Counter(r["route"] for r in unanswerable_rows)),
+            # Share whose answer contains an abstention marker (lexical
+            # heuristic, not a verified correct refusal).
+            "abstention_marker_rate": round(abstentions / n_unanswerable, 4) if n_unanswerable else None,
+        },
         "rows": rows,
     }
+    if errors:
+        result["error_details"] = errors
+    return result
 
 
 class MockHandler(BaseHTTPRequestHandler):
@@ -108,7 +230,8 @@ class MockHandler(BaseHTTPRequestHandler):
         answer = f"Based on the document, {query.lower()} is handled by the alpha protocol."
         body = json.dumps({"response": answer, "trace_events": [
             {"node_name": "rag_lookup", "details": {
-                "retrieved_content_summary": "alpha protocol handles " + query.lower()}}]}).encode()
+                "retrieved_content_summary": "alpha protocol handles " + query.lower(),
+                "sufficiency_verdict": "Sufficient"}}]}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -136,7 +259,7 @@ def self_test(dataset):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default="http://localhost:8000")
-    ap.add_argument("--dataset", default="eval/sample_dataset.jsonl")
+    ap.add_argument("--dataset", default="eval/labelled_dataset.jsonl")
     ap.add_argument("--out", default="eval_results.json")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
