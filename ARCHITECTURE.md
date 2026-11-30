@@ -340,24 +340,14 @@ User Uploads PDF
 
 ## Performance Characteristics
 
-```
-Component Performance Matrix:
+No latency or throughput figures have been measured for this system. The
+latency figures previously listed in this section were unmeasured
+estimates from the documentation, not results, and have been removed.
 
-┌──────────────────┬────────────┬─────────────┐
-│    Component     │  Latency   │   Notes     │
-├──────────────────┼────────────┼─────────────┤
-│ Vector Retrieval │  ~100ms    │ Pinecone    │
-│ Embedding Gen    │  ~200ms    │ HuggingFace │
-│ LLM Inference    │  1-3sec    │ Groq (Fast) │
-│ Web Search       │  2-5sec    │ Tavily      │
-│ End-to-End       │  2-10sec   │ Combined    │
-└──────────────────┴────────────┴─────────────┘
-
-Throughput:
-• Single query: ~2-10 seconds
-• Concurrent users: Limited by API quotas
-• Document processing: ~1-5 sec per page
-```
+Latency is measured by the evaluation harness: when a real evaluation run
+is made against the live system, the harness records per-request latency
+for every question it asks. No such run has been made yet — see
+EVALUATION.md for the protocol and for what has actually been run so far.
 
 ---
 

@@ -1,17 +1,17 @@
 {
-  "questions": 50,
+  "questions": 55,
   "errors": 0,
-  "token_f1_mean": 0.2236,
-  "context_overlap_mean": 0.6716,
-  "latency_p50_s": 0.002,
-  "latency_p95_s": 0.005,
+  "token_f1_mean": 0.2392,
+  "context_overlap_mean": 0.6742,
+  "latency_p50_s": 0.001,
+  "latency_p95_s": 0.002,
   "routes": {
-    "rag_lookup": 50
+    "rag_lookup": 55
   },
   "answerable": {
     "n": 40,
-    "token_f1_mean": 0.2236,
-    "context_overlap_mean": 0.6716,
+    "token_f1_mean": 0.2392,
+    "context_overlap_mean": 0.6742,
     "routes": {
       "rag_lookup": 40
     },
@@ -19,9 +19,9 @@
     "judge_sufficient_n": 40
   },
   "unanswerable": {
-    "n": 10,
+    "n": 15,
     "routes": {
-      "rag_lookup": 10
+      "rag_lookup": 15
     },
     "abstention_marker_rate": 0.0
   },
@@ -32,7 +32,7 @@
       "route": "rag_lookup",
       "token_f1": 0.4,
       "context_overlap": 0.6667,
-      "latency_s": 0.043,
+      "latency_s": 0.03,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -152,7 +152,7 @@
       "route": "rag_lookup",
       "token_f1": 0.2143,
       "context_overlap": 0.6842,
-      "latency_s": 0.003,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -162,7 +162,7 @@
       "route": "rag_lookup",
       "token_f1": 0.087,
       "context_overlap": 0.5714,
-      "latency_s": 0.002,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -232,7 +232,7 @@
       "route": "rag_lookup",
       "token_f1": 0.1379,
       "context_overlap": 0.6111,
-      "latency_s": 0.003,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -242,7 +242,7 @@
       "route": "rag_lookup",
       "token_f1": 0.2286,
       "context_overlap": 0.7,
-      "latency_s": 0.004,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -262,7 +262,7 @@
       "route": "rag_lookup",
       "token_f1": 0.2963,
       "context_overlap": 0.7059,
-      "latency_s": 0.002,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -282,7 +282,7 @@
       "route": "rag_lookup",
       "token_f1": 0.2759,
       "context_overlap": 0.75,
-      "latency_s": 0.002,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -302,7 +302,7 @@
       "route": "rag_lookup",
       "token_f1": 0.5,
       "context_overlap": 0.75,
-      "latency_s": 0.002,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -312,7 +312,7 @@
       "route": "rag_lookup",
       "token_f1": 0.3125,
       "context_overlap": 0.6471,
-      "latency_s": 0.004,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -322,7 +322,7 @@
       "route": "rag_lookup",
       "token_f1": 0.3077,
       "context_overlap": 0.6471,
-      "latency_s": 0.003,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -332,7 +332,7 @@
       "route": "rag_lookup",
       "token_f1": 0.087,
       "context_overlap": 0.6875,
-      "latency_s": 0.005,
+      "latency_s": 0.002,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -342,7 +342,7 @@
       "route": "rag_lookup",
       "token_f1": 0.0,
       "context_overlap": 0.6471,
-      "latency_s": 0.005,
+      "latency_s": 0.002,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -362,7 +362,7 @@
       "route": "rag_lookup",
       "token_f1": 0.0,
       "context_overlap": 0.6667,
-      "latency_s": 0.003,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -372,57 +372,57 @@
       "route": "rag_lookup",
       "token_f1": 0.1,
       "context_overlap": 0.625,
-      "latency_s": 0.003,
+      "latency_s": 0.001,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
     {
-      "question": "What is the stated latency for vector retrieval?",
-      "answer": "Based on the document, what is the stated latency for vector retrieval? is handled by the alpha protocol.",
+      "question": "Has any latency or throughput figure been measured for this system?",
+      "answer": "Based on the document, has any latency or throughput figure been measured for this system? is handled by the alpha protocol.",
       "route": "rag_lookup",
-      "token_f1": 0.24,
-      "context_overlap": 0.6667,
+      "token_f1": 0.5,
+      "context_overlap": 0.65,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+      "answer": "Based on the document, were the latency figures previously listed in the performance characteristics section measured results? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.1818,
+      "context_overlap": 0.7,
+      "latency_s": 0.001,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What records per-request latency when a real evaluation run is made?",
+      "answer": "Based on the document, what records per-request latency when a real evaluation run is made? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.3529,
+      "context_overlap": 0.7,
       "latency_s": 0.002,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
     {
-      "question": "What is the stated latency range for LLM inference?",
-      "answer": "Based on the document, what is the stated latency range for llm inference? is handled by the alpha protocol.",
-      "route": "rag_lookup",
-      "token_f1": 0.1481,
-      "context_overlap": 0.6875,
-      "latency_s": 0.002,
-      "answerable": true,
-      "sufficiency_verdict": "Sufficient"
-    },
-    {
-      "question": "What is the stated end-to-end latency range for a query?",
-      "answer": "Based on the document, what is the stated end-to-end latency range for a query? is handled by the alpha protocol.",
+      "question": "Has a real evaluation run against the live system been made yet?",
+      "answer": "Based on the document, has a real evaluation run against the live system been made yet? is handled by the alpha protocol.",
       "route": "rag_lookup",
       "token_f1": 0.3333,
+      "context_overlap": 0.7,
+      "latency_s": 0.002,
+      "answerable": true,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "Where is the evaluation protocol and what has actually been run documented?",
+      "answer": "Based on the document, where is the evaluation protocol and what has actually been run documented? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": 0.4865,
       "context_overlap": 0.7222,
-      "latency_s": 0.004,
-      "answerable": true,
-      "sufficiency_verdict": "Sufficient"
-    },
-    {
-      "question": "How long does document processing take per page?",
-      "answer": "Based on the document, how long does document processing take per page? is handled by the alpha protocol.",
-      "route": "rag_lookup",
-      "token_f1": 0.2963,
-      "context_overlap": 0.625,
-      "latency_s": 0.011,
-      "answerable": true,
-      "sufficiency_verdict": "Sufficient"
-    },
-    {
-      "question": "What limits the number of concurrent users the system can serve?",
-      "answer": "Based on the document, what limits the number of concurrent users the system can serve? is handled by the alpha protocol.",
-      "route": "rag_lookup",
-      "token_f1": 0.2143,
-      "context_overlap": 0.6667,
-      "latency_s": 0.003,
+      "latency_s": 0.002,
       "answerable": true,
       "sufficiency_verdict": "Sufficient"
     },
@@ -442,7 +442,7 @@
       "route": "rag_lookup",
       "token_f1": null,
       "context_overlap": 0.6429,
-      "latency_s": 0.003,
+      "latency_s": 0.002,
       "answerable": false,
       "sufficiency_verdict": "Sufficient"
     },
@@ -462,7 +462,7 @@
       "route": "rag_lookup",
       "token_f1": null,
       "context_overlap": 0.6875,
-      "latency_s": 0.002,
+      "latency_s": 0.003,
       "answerable": false,
       "sufficiency_verdict": "Sufficient"
     },
@@ -472,7 +472,7 @@
       "route": "rag_lookup",
       "token_f1": null,
       "context_overlap": 0.65,
-      "latency_s": 0.003,
+      "latency_s": 0.002,
       "answerable": false,
       "sufficiency_verdict": "Sufficient"
     },
@@ -482,7 +482,7 @@
       "route": "rag_lookup",
       "token_f1": null,
       "context_overlap": 0.6875,
-      "latency_s": 0.002,
+      "latency_s": 0.001,
       "answerable": false,
       "sufficiency_verdict": "Sufficient"
     },
@@ -512,7 +512,7 @@
       "route": "rag_lookup",
       "token_f1": null,
       "context_overlap": 0.625,
-      "latency_s": 0.001,
+      "latency_s": 0.002,
       "answerable": false,
       "sufficiency_verdict": "Sufficient"
     },
@@ -522,6 +522,56 @@
       "route": "rag_lookup",
       "token_f1": null,
       "context_overlap": 0.7619,
+      "latency_s": 0.001,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the measured latency for vector retrieval?",
+      "answer": "Based on the document, what is the measured latency for vector retrieval? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.6667,
+      "latency_s": 0.001,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the measured latency range for LLM inference?",
+      "answer": "Based on the document, what is the measured latency range for llm inference? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.6875,
+      "latency_s": 0.001,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the measured end-to-end latency range for a query?",
+      "answer": "Based on the document, what is the measured end-to-end latency range for a query? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.7222,
+      "latency_s": 0.001,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "What is the measured document processing time per page?",
+      "answer": "Based on the document, what is the measured document processing time per page? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.7333,
+      "latency_s": 0.001,
+      "answerable": false,
+      "sufficiency_verdict": "Sufficient"
+    },
+    {
+      "question": "How many concurrent users can the system serve?",
+      "answer": "Based on the document, how many concurrent users can the system serve? is handled by the alpha protocol.",
+      "route": "rag_lookup",
+      "token_f1": null,
+      "context_overlap": 0.625,
       "latency_s": 0.001,
       "answerable": false,
       "sufficiency_verdict": "Sufficient"
