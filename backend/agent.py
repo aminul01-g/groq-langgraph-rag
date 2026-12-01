@@ -68,15 +68,15 @@ class RagJudge(BaseModel):
 os.environ["GROQ_API_KEY"] = GROQ_API_KEY
 
 router_llm = ChatGroq(
-    model = "llama-3.3-70b-versatile", 
+    model = "openai/gpt-oss-120b", 
     temperature = 0).with_structured_output(RouteDecision)
 
 judge_llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-120b",
     temperature=0).with_structured_output(RagJudge)
 
 answer_llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-120b",
     temperature=0)
 
 

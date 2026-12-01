@@ -230,7 +230,7 @@ DOC_SOURCE_DIR=data
 
 - **Vector Database**: Pinecone serverless
 - **Embedding Model**: sentence-transformers/all-MiniLM-L6-v2 (384 dimensions)
-- **LLM Model**: llama-3.3-70b-versatile (via Groq)
+- **LLM Model**: openai/gpt-oss-120b (via Groq)
 - **Chunk Size**: 1000 characters with 200 character overlap
 
 ### Frontend Configuration (frontend/.streamlit/config.toml)
