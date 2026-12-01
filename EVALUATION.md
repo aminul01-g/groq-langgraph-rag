@@ -83,7 +83,7 @@ grounding on known text, not domain knowledge.
      --dataset eval/labelled_dataset.jsonl --out eval_results.json
    ```
 4. Record alongside the results: the Groq model in use
-   (`llama-3.3-70b-versatile` in `backend/agent.py`), the Pinecone index
+   (`openai/gpt-oss-120b` in `backend/agent.py`), the Pinecone index
    name/region, the `processed_chunks` count, and the git HEAD.
 
 ## Metrics (exact definitions)
