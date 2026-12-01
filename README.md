@@ -11,8 +11,8 @@ A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGr
 
 No real-system metrics exist yet. A labelled evaluation set and harness are in place — see [EVALUATION.md](EVALUATION.md) for the full protocol, exact metric definitions, and what was actually run:
 
-- **Dataset:** 50 hand-written questions grounded in the repo's own `ARCHITECTURE.md` (`eval/labelled_dataset.jsonl`): 40 answerable, 10 unanswerable (facts deliberately absent from the corpus, to test refusal behaviour).
-- **What was run:** only the harness self-test (mock answers) and a dry run against a stopped backend. The self-test numbers in `eval_results_selftest.json` (token F1 0.2236, context overlap 0.6716) describe the mock, not this system — do not quote them as performance.
+- **Dataset:** 55 hand-written questions grounded in the repo's own `ARCHITECTURE.md` (`eval/labelled_dataset.jsonl`): 40 answerable, 15 unanswerable (facts deliberately absent from the corpus, to test refusal behaviour).
+- **What was run:** only the harness self-test (mock answers) and a dry run against a stopped backend. The self-test numbers in `eval_results_selftest.json` (token F1 0.2392, context overlap 0.6742) describe the mock, not this system — do not quote them as performance.
 - **What is still missing:** a real run, which needs Groq, Pinecone, and Tavily credentials and a running backend. Commands are in EVALUATION.md: clear the index (`DELETE /clear-knowledge-base/`), upload `eval/corpus/architecture.pdf`, then `python eval/evaluate_rag.py --base-url http://127.0.0.1:8000 --dataset eval/labelled_dataset.jsonl --out eval_results.json`.
 - **Known limit:** chunk-level precision@k/recall@k cannot be measured from the current trace — it exposes only a 200-character retrieved-content summary per retrieval node, with no chunk IDs or scores.
 
