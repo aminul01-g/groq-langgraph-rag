@@ -106,6 +106,9 @@ credentials.json
 *.pem
 *.key
 
+# MLflow experiment tracking (local file store)
+mlruns/
+
 # Research papers and documents (keep repo lightweight)
 *.docx
 *.xlsx

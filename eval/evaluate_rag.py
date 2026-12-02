@@ -25,6 +25,10 @@ lexical heuristic — see ABSTENTION_MARKERS), answer length, and response
 latency percentiles over successful requests. Chunk-level precision/recall
 is not available because the API trace exposes only a 200-char content
 summary, not retrieved chunk IDs or scores.
+
+Every run is also logged to local MLflow (see eval/tracking.py): one run
+per evaluation, tagged "mock" or "real". Only runs tagged "real" count as
+system measurements. Pass --no-tracking to skip logging.
 """
 import argparse
 import json
@@ -37,6 +41,11 @@ import urllib.request
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+try:
+    from tracking import log_eval_run
+except ImportError:  # mlflow/tracking unavailable; logging is skipped, not fatal
+    log_eval_run = None
 
 TOKEN = re.compile(r"[a-z0-9]+")
 
@@ -262,10 +271,23 @@ def main():
     ap.add_argument("--dataset", default="eval/labelled_dataset.jsonl")
     ap.add_argument("--out", default="eval_results.json")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--no-tracking", action="store_true",
+                    help="do not log this run to MLflow")
+    ap.add_argument("--tracking-uri", default=None,
+                    help="MLflow tracking URI (default: <repo root>/mlruns)")
     args = ap.parse_args()
     dataset = [json.loads(line) for line in Path(args.dataset).read_text().splitlines() if line.strip()]
     result = self_test(dataset) if args.self_test else evaluate(args.base_url, dataset)
-    Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
+    out_path = Path(args.out)
+    out_path.write_text(json.dumps(result, indent=2) + "\n")
+    # Per-question results as a separate artifact, so any logged run can be
+    # re-examined question by question without re-running the evaluation.
+    rows_path = out_path.with_name(out_path.stem + "_rows.jsonl")
+    rows_path.write_text("".join(json.dumps(r) + "\n" for r in result["rows"]))
+    if not args.no_tracking and log_eval_run is not None:
+        log_eval_run(result, mode="mock" if args.self_test else "real",
+                     dataset_path=args.dataset, out_path=out_path,
+                     rows_path=rows_path, tracking_uri=args.tracking_uri)
     print(json.dumps({k: v for k, v in result.items() if k != "rows"}, indent=2))
 
 
