@@ -16,6 +16,19 @@ No real-system metrics exist yet. A labelled evaluation set and harness are in p
 - **What is still missing:** a real run, which needs Groq, Pinecone, and Tavily credentials and a running backend. Commands are in EVALUATION.md: clear the index (`DELETE /clear-knowledge-base/`), upload `eval/corpus/architecture.pdf`, then `python eval/evaluate_rag.py --base-url http://127.0.0.1:8000 --dataset eval/labelled_dataset.jsonl --out eval_results.json`.
 - **Known limit:** chunk-level precision@k/recall@k cannot be measured from the current trace — it exposes only a 200-character retrieved-content summary per retrieval node, with no chunk IDs or scores.
 
+### Experiment tracking
+
+Every evaluation run is logged to local MLflow (see `eval/tracking.py`), one run per evaluation in the `rag-evaluation` experiment. No hosted server or cloud account is involved: runs are stored in `mlruns/` at the repo root, which is gitignored. View them with:
+
+```bash
+pip install -r requirements.txt   # includes mlflow
+mlflow ui
+```
+
+Each run records the model (`openai/gpt-oss-120b`), embedding model (`all-MiniLM-L6-v2`), Pinecone index (`rag-index`), dataset size/split and content-hash version, retrieval settings, and git commit, plus the metrics (token F1, context overlap, judge sufficiency rate, abstention-marker rate, latency p50/p95, per-route counts) and the full results JSON and per-question results as artifacts. Every run is tagged `mock` or `real` — **only runs tagged `real` count as system measurements**. A `mock` run is a harness self-test and must never be quoted as performance. Pass `--no-tracking` to `eval/evaluate_rag.py` to skip logging for a run.
+
+Note: MLflow 3.x keeps the filesystem tracking backend in maintenance mode and refuses it unless `MLFLOW_ALLOW_FILE_STORE=true` is set. The harness sets that variable itself when it uses a `file://` tracking URI, so `mlflow ui` works out of the box; if you point MLflow at the store yourself (e.g. a script using `MlflowClient`), set it first.
+
 ##  Features
 
 - 📚 **Document Upload & Indexing** - Upload PDF documents and automatically index them in Pinecone vector database

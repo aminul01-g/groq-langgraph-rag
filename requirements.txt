@@ -19,3 +19,4 @@ requests
 uuid
 langchain-huggingface
 python-multipart
+mlflow==3.18.0  # experiment tracking for the eval harness (local file store)
