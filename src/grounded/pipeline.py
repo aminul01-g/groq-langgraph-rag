@@ -121,9 +121,7 @@ class GroundedPipeline:
             timings["generate_ms"] = (time.perf_counter() - started) * 1000.0
             trace.timings_ms = timings
             trace.route = "abstain"
-            trace.answer = Answer(
-                text="", abstained=True, model=self.generator.name
-            )
+            trace.answer = Answer(text="", abstained=True, model=self.generator.name)
             trace.meta["abstain_reason"] = f"generation failed: {exc}"
             return trace
         timings["generate_ms"] = (time.perf_counter() - started) * 1000.0
