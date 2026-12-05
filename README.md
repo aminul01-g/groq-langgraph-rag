@@ -40,6 +40,11 @@ Run the service (typed `/ask` API, `/healthz` + `/readyz`, Prometheus-style
 grounded-serve --corpus eval/corpus --port 8000   # or: docker build -t grounded-rag .
 ```
 
+**Live demo:** UI https://grounded-rag-demo.pages.dev · API
+https://grounded-rag-demo.onrender.com (Render free tier — first request
+after idle may take ~30–60s to wake). Technical case study:
+[docs/case-study.md](docs/case-study.md).
+
 ## What this demonstrates
 - Router-based orchestration: a LangGraph agent chooses between document retrieval, web search, or a direct answer.
 - A documented indexing pipeline: PDF extraction, 1,000-character chunks with 200-character overlap, 384-dimensional embeddings, Pinecone storage.

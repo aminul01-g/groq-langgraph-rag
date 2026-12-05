@@ -7,10 +7,12 @@ any Docker-capable host works. Hugging Face Docker Spaces now require PRO
 
 ## Render (free tier, recommended) — backend half
 
-Status: **Cloudflare Pages UI is live** at https://grounded-rag-demo.pages.dev
-(project `grounded-rag-demo`). It currently points at the provisional backend
-URL `https://grounded-rag-demo.onrender.com`; completing the Render step below
-and re-exporting (30 seconds) makes the demo fully functional.
+Status: **live end to end** — UI https://grounded-rag-demo.pages.dev
+(Cloudflare Pages project `grounded-rag-demo`), backend
+https://grounded-rag-demo.onrender.com (Render free service
+`grounded-rag-demo`, corpus `/app/demo-corpus`). Verified 2026-12-05:
+`/readyz` returns ready with 3 chunks; a SciFact question returns a
+citation-supported answer. To change the backend URL later, re-export:
 
 1. Create/login at render.com, connect the GitHub account.
 2. **New → Web Service** (or New → Blueprint using `render.yaml` in this repo).
