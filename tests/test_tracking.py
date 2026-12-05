@@ -6,6 +6,7 @@ Uses a temporary MLflow tracking URI, so no real mlruns/ directory is
 touched. Mock mode only: no API keys and no live backend are needed, and
 the numbers asserted here describe the mock, not the RAG system.
 """
+
 import json
 import os
 import sys
@@ -30,21 +31,29 @@ try:
 except ImportError:  # pragma: no cover - mlflow is a listed requirement
     MlflowClient = None
 
-pytestmark = pytest.mark.skipif(
-    MlflowClient is None, reason="mlflow is not installed")
+pytestmark = pytest.mark.skipif(MlflowClient is None, reason="mlflow is not installed")
 
 
 def _small_dataset():
     return [
-        {"question": "How is routing handled?",
-         "reference_answer": "The alpha protocol handles routing.",
-         "source_section": "Architecture", "answerable": True},
-        {"question": "What protocol handles ingestion?",
-         "reference_answer": "The alpha protocol handles ingestion.",
-         "source_section": "Architecture", "answerable": True},
-        {"question": "What is the capital of Atlantis?",
-         "reference_answer": None,
-         "source_section": "Not in corpus (unanswerable)", "answerable": False},
+        {
+            "question": "How is routing handled?",
+            "reference_answer": "The alpha protocol handles routing.",
+            "source_section": "Architecture",
+            "answerable": True,
+        },
+        {
+            "question": "What protocol handles ingestion?",
+            "reference_answer": "The alpha protocol handles ingestion.",
+            "source_section": "Architecture",
+            "answerable": True,
+        },
+        {
+            "question": "What is the capital of Atlantis?",
+            "reference_answer": None,
+            "source_section": "Not in corpus (unanswerable)",
+            "answerable": False,
+        },
     ]
 
 
@@ -61,8 +70,13 @@ def test_mock_run_logged_with_params_metrics_and_tag(tmp_path):
     rows_path.write_text("".join(json.dumps(r) + "\n" for r in result["rows"]))
 
     run_id = log_eval_run(
-        result, mode="mock", dataset_path=EVAL_DIR / "labelled_dataset.jsonl",
-        out_path=out_path, rows_path=rows_path, tracking_uri=tracking_uri)
+        result,
+        mode="mock",
+        dataset_path=EVAL_DIR / "labelled_dataset.jsonl",
+        out_path=out_path,
+        rows_path=rows_path,
+        tracking_uri=tracking_uri,
+    )
     assert run_id
 
     run = MlflowClient(tracking_uri).get_run(run_id)
@@ -79,8 +93,7 @@ def test_mock_run_logged_with_params_metrics_and_tag(tmp_path):
     assert run.data.params["git_commit"] != "unknown"
     # Metrics: exactly the harness metrics, no invented ones.
     assert run.data.metrics["token_f1_mean"] == pytest.approx(result["token_f1_mean"])
-    assert run.data.metrics["context_overlap_mean"] == pytest.approx(
-        result["context_overlap_mean"])
+    assert run.data.metrics["context_overlap_mean"] == pytest.approx(result["context_overlap_mean"])
     assert run.data.metrics["route_rag_lookup"] == 3.0
     assert run.data.metrics["latency_p50_s"] == pytest.approx(result["latency_p50_s"])
     # Artifacts: full results JSON and per-question rows.
@@ -92,5 +105,4 @@ def test_mock_run_logged_with_params_metrics_and_tag(tmp_path):
 def test_invalid_mode_rejected(tmp_path):
     result = evaluate_rag.self_test(_small_dataset())
     with pytest.raises(ValueError, match="mode must be 'mock' or 'real'"):
-        log_eval_run(result, mode="self_test",
-                     tracking_uri=f"file://{tmp_path / 'mlruns'}")
+        log_eval_run(result, mode="self_test", tracking_uri=f"file://{tmp_path / 'mlruns'}")

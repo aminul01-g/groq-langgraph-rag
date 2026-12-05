@@ -2,6 +2,27 @@
 
 A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGraph**, **Groq**, **Pinecone**, and **Streamlit**. Combines document-based knowledge retrieval with real-time web search capabilities for comprehensive answers.
 
+## Flagship v1 — measured retrieval core (`grounded/` package)
+
+The `grounded/` package is a new, local-first retrieval core whose central design rule is that **every number must be reproducible by a reviewer from a clean clone**. It uses local ONNX embeddings (`BAAI/bge-small-en-v1.5`) and an exact cosine index — no hosted vector database or API key needed to reproduce retrieval metrics. Chunks carry content-addressed IDs and source offsets, so citations and evaluation labels reference verifiable evidence.
+
+Measured on the public **BEIR SciFact** benchmark (5,183 documents, 300 test queries, external qrels; dataset SHA-256 checksums recorded in `benchmarks/results/scifact-results.json`):
+
+| Method | nDCG@10 | 95% CI | Recall@100 | MRR@10 |
+|---|---:|---|---:|---:|
+| BM25 | 0.6481 | [0.603, 0.694] | 0.8659 | 0.6131 |
+| Dense (bge-small) | 0.7215 | [0.679, 0.765] | 0.9550 | 0.6891 |
+| Hybrid (RRF) | 0.7029 | [0.658, 0.748] | 0.9650 | 0.6736 |
+
+Honest reading: dense retrieval beats the hybrid on nDCG@10/MRR@10 within overlapping confidence intervals, while the hybrid achieves the best Recall@100. BM25 here is unstemmed, which understates lexical baselines (published BEIR BM25 ≈ 0.665). Protocol and limitations: [docs/benchmark-protocol.md](docs/benchmark-protocol.md). Prototype assessment: [docs/assessment.md](docs/assessment.md).
+
+Reproduce:
+
+```bash
+pip install -e .[dev]
+python -m grounded.cli benchmark scifact --embedder fastembed
+```
+
 ## What this demonstrates
 - Router-based orchestration: a LangGraph agent chooses between document retrieval, web search, or a direct answer.
 - A documented indexing pipeline: PDF extraction, 1,000-character chunks with 200-character overlap, 384-dimensional embeddings, Pinecone storage.

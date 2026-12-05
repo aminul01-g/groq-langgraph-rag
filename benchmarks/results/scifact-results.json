@@ -1,0 +1,64 @@
+{
+  "config": {
+    "bm25": {
+      "b": 0.75,
+      "k1": 1.5
+    },
+    "chunking": "one chunk per document (BEIR standard)",
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "index_build_ms": 873090.3,
+    "ks": [
+      10,
+      100
+    ],
+    "rrf_k": 60
+  },
+  "dataset": {
+    "checksums": {
+      "corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+      "qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+      "queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313"
+    },
+    "documents": 5183,
+    "name": "BEIR SciFact",
+    "queries_evaluated": 300
+  },
+  "methods": {
+    "bm25": {
+      "latency_p50_ms": 2.618,
+      "latency_p95_ms": 8.191,
+      "mrr@10": 0.6131,
+      "ndcg@10": 0.6481,
+      "ndcg@10_ci95": [
+        0.6028,
+        0.6942
+      ],
+      "queries": 300,
+      "recall@100": 0.8659
+    },
+    "dense": {
+      "latency_p50_ms": 3.608,
+      "latency_p95_ms": 8.024,
+      "mrr@10": 0.6891,
+      "ndcg@10": 0.7215,
+      "ndcg@10_ci95": [
+        0.6788,
+        0.7651
+      ],
+      "queries": 300,
+      "recall@100": 0.955
+    },
+    "hybrid": {
+      "latency_p50_ms": 6.802,
+      "latency_p95_ms": 13.358,
+      "mrr@10": 0.6736,
+      "ndcg@10": 0.7029,
+      "ndcg@10_ci95": [
+        0.6577,
+        0.7477
+      ],
+      "queries": 300,
+      "recall@100": 0.965
+    }
+  }
+}

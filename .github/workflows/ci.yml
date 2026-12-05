@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "flagship/**"]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+      - name: Install (dev extras)
+        run: uv pip install --system -e ".[dev]"
+      - name: Lint
+        run: uv tool run ruff check src tests
+      - name: Format check
+        run: uv tool run ruff format --check src tests
+      - name: Type check (strict)
+        run: uv tool run mypy
+      - name: Unit tests
+        run: python -m pytest tests -q --cov=grounded --cov-report=term-missing --cov-fail-under=70
+      - name: Retrieval smoke (hashing embedder, no network)
+        run: python -m grounded.cli benchmark scifact --embedder hashing --max-queries 25 --out /tmp/bench-smoke
