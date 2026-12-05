@@ -21,7 +21,7 @@ jobs:
       - name: Format check
         run: uv tool run ruff format --check src tests
       - name: Type check (strict)
-        run: uv tool run mypy
+        run: python -m mypy
       - name: Unit tests
         run: python -m pytest tests -q --cov=grounded --cov-report=term-missing --cov-fail-under=60
       - name: Retrieval smoke (hashing embedder, no network)
