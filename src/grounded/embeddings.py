@@ -78,9 +78,7 @@ class FastEmbedEmbedder:
             from fastembed import TextEmbedding
 
             if self.cache_dir:
-                self._model = TextEmbedding(
-                    model_name=self.name, cache_dir=self.cache_dir
-                )
+                self._model = TextEmbedding(model_name=self.name, cache_dir=self.cache_dir)
             else:
                 self._model = TextEmbedding(model_name=self.name)
         return self._model
