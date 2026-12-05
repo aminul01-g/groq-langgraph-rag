@@ -32,15 +32,34 @@ definition requires a version bump here and a note in the result file.
 - Metrics: nDCG@10 (primary), Recall@100, MRR@10, plus per-query latency
   p50/p95. Queries with no judged-relevant document are excluded and counted.
 
-## Grounded-QA benchmark — SQuAD v2 sample (next tranche)
+## Grounded-QA benchmark — SQuAD v2 sample
 
-- Fixed-seed sample (seed 7) of 200 dev questions: 100 answerable, 100
-  unanswerable. Corpus = the unique passages those questions need.
-- Metrics: exact match and token F1 vs the gold answer; citation precision
-  (fraction of cited chunks actually supporting the sentence, judged by
-  normalised quote containment); faithfulness (claim-support rate via lexical
-  entailment); abstention correctness on unanswerable items; refusal rate on
-  answerable items; tokens, cost, latency percentiles.
+- Source: official SQuAD v2.0 dev set (`dev-v2.0.json`, SHA-256 recorded in
+  every result file). Fixed-seed sample (seed 7): 100 answerable + 100
+  unanswerable questions. Corpus = the unique passages those questions need,
+  chunked with the production chunker (189 contexts → 207 chunks at this size).
+- Metrics (definitions fixed before first run):
+  - **Retrieval Recall@5**: fraction of questions whose gold passage chunk is
+    among the top-5 hits.
+  - **Answer containment** (primary correctness metric): fraction of answered
+    answerable questions where the normalised gold span occurs in the
+    citation-stripped prediction. Grounded answers are sentences, not spans,
+    so containment is the fair primary; token F1 and exact match are reported
+    alongside (EM is expected near zero for sentence answers).
+  - **Citation gold accuracy**: share of validation-supported citations whose
+    chunk belongs to the gold passage.
+  - **Abstention**: correct-refusal rate on unanswerable questions;
+    over-refusal rate on answerable questions.
+  - Latency p50/p95, tokens, cost.
+- Baselines: the deterministic extractive generator (full 100+100 sample,
+  reproducible offline) and an LLM generator on a labelled 20+20 subset with
+  the exact model recorded. The LLM subset is exploratory (small n, free-tier
+  endpoint) and is never merged into the full-sample table.
+- Known finding (2026-12-05): the extractive baseline never abstains
+  (0.00 correct refusal) and cites the gold passage only 34% of the time,
+  despite 0.98 retrieval recall — evidence sufficiency, not retrieval, is the
+  binding constraint. The LLM generator refuses 65% of unanswerable questions
+  and reaches 95% citation gold accuracy on the subset.
 
 ## Limitations of the current protocol
 

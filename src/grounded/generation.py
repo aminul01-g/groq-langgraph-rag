@@ -31,6 +31,7 @@ from grounded.types import Chunk
 
 INSUFFICIENT = "INSUFFICIENT_EVIDENCE"
 _CITATION_RE = re.compile(r"\[([0-9a-f]{8,32})\]")
+_CITATION_AFTER_PERIOD_RE = re.compile(r"([.!?])((?:\s*\[[0-9a-f]{8,32}\])+)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,12 +75,18 @@ def content_word_containment(sentence: str, chunk_text: str) -> float:
 def parse_cited_sentences(text: str) -> list[SentenceCitation]:
     """Split an answer into sentences and extract ``[chunk_id]`` citations.
 
-    Sentences with no citations are kept with an empty ``chunk_ids`` list so
-    the validator can flag them; they are never silently dropped here.
+    Citations may appear either before the sentence-final punctuation
+    (``S [id].``) or after it (``S. [id]``); both placements attach to the
+    sentence they follow. This normalisation matters: with the after-period
+    placement, a naive split attaches each citation to the *next* sentence,
+    which silently breaks validation. Sentences with no citations are kept
+    with an empty ``chunk_ids`` list so the validator can flag them; they are
+    never silently dropped here.
     """
 
+    normalized = _CITATION_AFTER_PERIOD_RE.sub(r"\2\1", text)
     citations: list[SentenceCitation] = []
-    for sentence in split_sentences(text):
+    for sentence in split_sentences(normalized):
         ids = _CITATION_RE.findall(sentence)
         clean = _CITATION_RE.sub("", sentence).strip()
         if clean:

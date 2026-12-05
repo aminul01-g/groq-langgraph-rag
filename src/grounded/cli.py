@@ -31,6 +31,20 @@ def _build_parser() -> argparse.ArgumentParser:
     scifact.add_argument("--max-queries", type=int, default=None)
     scifact.add_argument("--rerank", action="store_true", help="reserved for the next tranche")
 
+    squad = benchmark_sub.add_parser("squad", help="SQuAD v2 grounded-QA benchmark")
+    squad.add_argument("--data-dir", type=Path, default=Path("benchmarks/datasets"))
+    squad.add_argument("--out", type=Path, default=Path("benchmarks/results"))
+    squad.add_argument("--embedder", choices=["fastembed", "hashing"], default="fastembed")
+    squad.add_argument(
+        "--generator",
+        choices=["template", "llm"],
+        default="template",
+        help="template is the reproducible offline baseline; llm uses env LLM_* settings",
+    )
+    squad.add_argument("--n-each", type=int, default=100)
+    squad.add_argument("--seed", type=int, default=7)
+    squad.add_argument("--max-questions", type=int, default=None)
+
     ask = subparsers.add_parser("ask", help="ask a question against a document corpus")
     ask.add_argument("question")
     ask.add_argument("--corpus", type=Path, default=Path("eval/corpus"))
@@ -59,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(render_table(results))
         return 0
+    if args.command == "benchmark" and args.benchmark == "squad":
+        return _run_squad_benchmark(args)
     if args.command == "ask":
         return _run_ask(args)
     return 1
@@ -105,6 +121,44 @@ def _run_ask(args: argparse.Namespace) -> int:
     for citation in trace.answer.citations:
         mark = "supported" if citation.supported else "UNSUPPORTED"
         print(f"- [{mark}] {citation.sentence[:120]} ({citation.reason})")
+    return 0
+
+
+def _run_squad_benchmark(args: argparse.Namespace) -> int:
+    import os
+
+    from grounded.benchmarks.squad import run_squad
+    from grounded.embeddings import FastEmbedEmbedder, HashingEmbedder
+    from grounded.generation import Generator, OpenAICompatibleGenerator, TemplateGenerator
+
+    embedder = HashingEmbedder() if args.embedder == "hashing" else FastEmbedEmbedder()
+    generator: Generator
+    label = "template"
+    if args.generator == "llm":
+        base_url = os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+        model = os.environ.get("LLM_MODEL", "nvidia/nemotron-3.5-lightning:free")
+        generator = OpenAICompatibleGenerator(base_url=base_url, model=model)
+        label = "llm"
+    else:
+        generator = TemplateGenerator()
+    results = run_squad(
+        data_dir=args.data_dir,
+        out_dir=args.out,
+        embedder=embedder,
+        generator=generator,
+        n_each=args.n_each,
+        seed=args.seed,
+        label=label,
+        max_questions=args.max_questions,
+    )
+    metrics = results["metrics"]
+    print(
+        f"containment={metrics['containment']:.4f} "
+        f"token_f1={metrics['token_f1']:.4f} "
+        f"retrieval_recall@5={metrics['retrieval_recall@5']:.4f} "
+        f"unanswerable_abstain={metrics['unanswerable_abstain_rate']:.4f} "
+        f"answerable_abstain={metrics['answerable_abstain_rate']:.4f}"
+    )
     return 0
 
 

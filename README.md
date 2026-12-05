@@ -16,6 +16,15 @@ Measured on the public **BEIR SciFact** benchmark (5,183 documents, 300 test que
 
 Honest reading: dense retrieval beats the hybrid on nDCG@10/MRR@10 within overlapping confidence intervals, while the hybrid achieves the best Recall@100. BM25 here is unstemmed, which understates lexical baselines (published BEIR BM25 ≈ 0.665). Protocol and limitations: [docs/benchmark-protocol.md](docs/benchmark-protocol.md). Prototype assessment: [docs/assessment.md](docs/assessment.md).
 
+### Grounded QA — SQuAD v2 sample (seed 7, 100 answerable + 100 unanswerable)
+
+| Generator | Retrieval R@5 | Containment | Token F1 | Citation gold acc. | Correct refusal | Over-refusal |
+|---|---:|---:|---:|---:|---:|---:|
+| Extractive (offline baseline) | 0.9800 | 0.8000 | 0.0509 | 0.3433 | 0.0000 | 0.0000 |
+| LLM subset (20+20, exploratory) | 1.0000 | 0.8947 | 0.2072 | 0.9500 | 0.6500 | 0.0500 |
+
+The contrast is the finding: retrieval of the gold passage is nearly perfect (0.98), yet the extractive baseline never refuses unanswerable questions and cites the gold passage only 34% of the time. Evidence *sufficiency* — not retrieval — is the binding constraint, and the LLM generator's refusal path closes most of that gap (0.65 correct refusal, 0.95 citation gold accuracy). Full results with dataset checksums: `benchmarks/results/squad-results.json`, `benchmarks/results/squad-results-llm.json`.
+
 Reproduce:
 
 ```bash

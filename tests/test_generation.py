@@ -130,6 +130,33 @@ def test_pipeline_abstains_when_generator_raises():
     assert "generation failed" in trace.meta["abstain_reason"]
 
 
+def test_citation_after_period_attaches_to_preceding_sentence():
+    # Regression: "S1. [id1] S2. [id2]." must keep id1 with S1, not S2.
+    from grounded.types import Chunk
+
+    first = Chunk(
+        chunk_id="a" * 16,
+        doc_id="d1",
+        text="The octopus has three hearts and blue blood.",
+    )
+    second = Chunk(
+        chunk_id="b" * 16,
+        doc_id="d2",
+        text="Photosynthesis converts sunlight into chemical energy in plants.",
+    )
+    chunks = [first, second]
+    text = (
+        f"The octopus has three hearts and blue blood. [{first.chunk_id}] "
+        f"Photosynthesis converts sunlight into energy [{second.chunk_id}]."
+    )
+    validated = validate_citations(parse_cited_sentences(text), {c.chunk_id: c for c in chunks})
+    assert len(validated) == 2
+    assert validated[0].chunk_ids == [first.chunk_id]
+    assert validated[0].supported
+    assert validated[1].chunk_ids == [second.chunk_id]
+    assert validated[1].supported
+
+
 def test_template_generator_produces_supported_sentences():
     chunks = _chunks()
     gen = TemplateGenerator()
