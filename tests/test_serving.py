@@ -31,6 +31,16 @@ def _client(*, generator=None, chunk_count=None, **kwargs):
     return TestClient(app)
 
 
+def test_cors_headers_present():
+    client = _client()
+    response = client.post(
+        "/ask",
+        json={"question": "which port?"},
+        headers={"Origin": "https://example.pages.dev"},
+    )
+    assert response.headers.get("access-control-allow-origin") == "*"
+
+
 def test_demo_page_served_at_root():
     client = _client()
     response = client.get("/")

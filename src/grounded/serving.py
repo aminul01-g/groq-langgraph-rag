@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
@@ -190,8 +191,18 @@ def create_app(
     chunk_count: int,
     rate_limit_per_minute: int = 60,
     timeout_s: float = 30.0,
+    cors_origins: tuple[str, ...] = ("*",),
 ) -> FastAPI:
     app = FastAPI(title="grounded-rag", version="0.1.0")
+    # Split-host deploys (e.g. Cloudflare Pages UI -> this API) need CORS;
+    # same-origin deploys are unaffected. Default allows any origin for the
+    # demo; set GROUNDED_CORS_ORIGINS to restrict.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(cors_origins),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-Request-Id"],
+    )
     metrics = MetricsRegistry()
     limiter = RateLimiter(limit_per_minute=max(rate_limit_per_minute, 1))
     ready = chunk_count > 0
