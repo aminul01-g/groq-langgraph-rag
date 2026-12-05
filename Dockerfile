@@ -3,7 +3,7 @@ FROM python:3.12-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    GROUNDED_CORPUS=/app/eval/corpus
+    GROUNDED_CORPUS=/app/demo-corpus
 
 WORKDIR /app
 
@@ -11,6 +11,7 @@ RUN pip install uv
 
 COPY pyproject.toml README.md ./
 COPY src ./src
+COPY demo-corpus ./demo-corpus
 COPY eval/corpus ./eval/corpus
 
 # Install the serving extra and pre-fetch the embedding model so the

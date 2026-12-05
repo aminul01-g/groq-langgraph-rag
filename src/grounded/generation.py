@@ -154,7 +154,14 @@ class TemplateGenerator:
         query_words = set(tokenize(query))
         picked: list[str] = []
         for chunk in evidence[: self.max_chunks]:
-            sentences = split_sentences(chunk.text)
+            # Skip diagram/table debris: box-drawing characters and very long
+            # fragments are not prose sentences worth quoting (the naive
+            # splitter otherwise merges ASCII diagrams into one "sentence").
+            sentences = [
+                s
+                for s in split_sentences(chunk.text)
+                if len(s) <= 500 and not any(c in s for c in "─│┌┐└┘├┤┬┴┼┏┓┗┛━┃")
+            ]
             if not sentences:
                 continue
             best = max(

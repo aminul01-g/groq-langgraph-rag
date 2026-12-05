@@ -11,4 +11,4 @@ services:
     healthCheckPath: /healthz
     envVars:
       - key: GROUNDED_CORPUS
-        value: /app/eval/corpus
+        value: /app/demo-corpus

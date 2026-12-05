@@ -9,7 +9,7 @@ from grounded.generation import (
     validate_citations,
 )
 from grounded.pipeline import GroundedPipeline
-from grounded.types import Hit
+from grounded.types import Chunk, Hit
 
 
 def _chunks():
@@ -155,6 +155,24 @@ def test_citation_after_period_attaches_to_preceding_sentence():
     assert validated[0].supported
     assert validated[1].chunk_ids == [second.chunk_id]
     assert validated[1].supported
+
+
+def test_template_generator_skips_diagram_debris():
+    diagram_chunk = Chunk(
+        chunk_id="c" * 16,
+        doc_id="diagram",
+        text="┌──────────────┐ │ Backend: port 8000 │ └──────────────┘",
+    )
+    prose_chunk = Chunk(
+        chunk_id="d" * 16,
+        doc_id="prose",
+        text="The backend runs on port 8000 for local development.",
+    )
+    result = TemplateGenerator().generate(
+        "which port does the backend run on", [diagram_chunk, prose_chunk]
+    )
+    assert "┌" not in result.text
+    assert "port 8000" in result.text
 
 
 def test_template_generator_produces_supported_sentences():

@@ -33,16 +33,16 @@ DEMO_HTML = """<!DOCTYPE html>
 <p class="sub">Citation-verified answers over a small document corpus. Every sentence is
 checked against its cited passage mechanically; unsupported sentences are dropped,
 and the system abstains rather than guessing. Generator: deterministic extractive
-baseline. Corpus: the project architecture docs.</p>
+baseline. Corpus: a prose overview of the system and its measured results.</p>
 
 <form id="ask-form">
-  <input id="q" type="text" placeholder="Ask about the architecture…" autocomplete="off" required>
+  <input id="q" type="text" placeholder="Ask about the system…" autocomplete="off" required>
   <button type="submit">Ask</button>
 </form>
 <div class="chips">
-  <button class="chip" data-q="Which port does the FastAPI backend run on?">Backend port?</button>
-  <button class="chip" data-q="Which port does the Streamlit frontend run on?">Frontend port?</button>
-  <button class="chip" data-q="How are documents indexed and chunked?">Indexing pipeline?</button>
+  <button class="chip" data-q="What nDCG at 10 did dense retrieval achieve on BEIR SciFact?">SciFact nDCG?</button>
+  <button class="chip" data-q="How are citations validated before an answer is shown?">Citation validation?</button>
+  <button class="chip" data-q="What is the binding constraint on answer quality?">Binding constraint?</button>
   <button class="chip" data-q="What is the airspeed velocity of an unladen swallow?">Unanswerable test</button>
 </div>
 <div id="result"></div>
