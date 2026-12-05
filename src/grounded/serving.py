@@ -28,10 +28,11 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from grounded.chunking import chunk_document
+from grounded.demo_page import DEMO_HTML
 from grounded.embeddings import Embedder
 from grounded.generation import Generator, OpenAICompatibleGenerator, TemplateGenerator
 from grounded.pipeline import GroundedPipeline, build_searcher
@@ -206,6 +207,10 @@ def create_app(
         response.headers["X-Request-Id"] = request_id
         return response
 
+    @app.get("/", response_class=HTMLResponse)
+    async def demo() -> str:
+        return DEMO_HTML
+
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
         return {"status": "ok"}
@@ -316,7 +321,7 @@ def main() -> None:
         "--corpus", type=Path, default=Path(os.environ.get("GROUNDED_CORPUS", "eval/corpus"))
     )
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     parser.add_argument("--embedder", choices=["fastembed", "hashing"], default="fastembed")
     parser.add_argument("--generator", choices=["template", "llm"], default="template")
     parser.add_argument("--rate-limit-per-minute", type=int, default=60)

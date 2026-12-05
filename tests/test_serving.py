@@ -31,6 +31,15 @@ def _client(*, generator=None, chunk_count=None, **kwargs):
     return TestClient(app)
 
 
+def test_demo_page_served_at_root():
+    client = _client()
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Grounded RAG" in response.text
+    assert "/ask" in response.text
+
+
 def test_health_and_ready():
     client = _client()
     assert client.get("/healthz").json() == {"status": "ok"}
