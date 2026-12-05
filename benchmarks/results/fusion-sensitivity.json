@@ -1,0 +1,654 @@
+{
+  "nfcorpus_external": {
+    "config": {
+      "bm25": {
+        "b": 0.75,
+        "k1": 1.5
+      },
+      "candidates": 100,
+      "chunking": "one chunk per document (title + '. ' + text), same as SciFact core",
+      "embed_batch_size": 256,
+      "embedder": "BAAI/bge-small-en-v1.5",
+      "index_build_s": 2624.8,
+      "numpy": "2.5.5",
+      "rrf_grid": [
+        1,
+        5,
+        10,
+        30,
+        60,
+        120,
+        240,
+        500
+      ]
+    },
+    "dataset": {
+      "checksums": {
+        "corpus.jsonl": "10cc83ef1826b1425e6a87090b5140b39b27755d5a27e48215a88611c899991f",
+        "qrels/test.tsv": "f8fba6ef3d4dd9c3a242a8ba4ae38276fc3622fce7dcbae764766d564542fd2a",
+        "queries.jsonl": "d024e6621b84925d485ae473d316a0c3af31c62c8068a59fb29d22f7613aef2a"
+      },
+      "documents": 3633,
+      "name": "BEIR NFCorpus (test qrels)",
+      "positive_relevant_per_query_min_median_max": [
+        1,
+        16,
+        475
+      ],
+      "queries_evaluated": 323,
+      "queries_in_file": 3237,
+      "score_distribution": {
+        "1.0": 11758,
+        "2.0": 576
+      }
+    },
+    "methods": {
+      "bm25": {
+        "mrr@10": 0.517,
+        "ndcg@10": 0.2997,
+        "ndcg@10_ci95": [
+          0.2678,
+          0.3325
+        ],
+        "queries": 323,
+        "recall@100": 0.2246
+      },
+      "dense": {
+        "mrr@10": 0.5328,
+        "ndcg@10": 0.343,
+        "ndcg@10_ci95": [
+          0.3095,
+          0.3776
+        ],
+        "queries": 323,
+        "recall@100": 0.3057
+      },
+      "rrf1": {
+        "mrr@10": 0.5584,
+        "ndcg@10": 0.3531,
+        "ndcg@10_ci95": [
+          0.3208,
+          0.3876
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      },
+      "rrf10": {
+        "mrr@10": 0.5625,
+        "ndcg@10": 0.3533,
+        "ndcg@10_ci95": [
+          0.3202,
+          0.3876
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      },
+      "rrf120": {
+        "mrr@10": 0.5587,
+        "ndcg@10": 0.3443,
+        "ndcg@10_ci95": [
+          0.3115,
+          0.379
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      },
+      "rrf240": {
+        "mrr@10": 0.558,
+        "ndcg@10": 0.3439,
+        "ndcg@10_ci95": [
+          0.311,
+          0.3784
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      },
+      "rrf30": {
+        "mrr@10": 0.5633,
+        "ndcg@10": 0.3509,
+        "ndcg@10_ci95": [
+          0.3179,
+          0.3852
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      },
+      "rrf5": {
+        "mrr@10": 0.566,
+        "ndcg@10": 0.3564,
+        "ndcg@10_ci95": [
+          0.3235,
+          0.3901
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      },
+      "rrf500": {
+        "mrr@10": 0.5577,
+        "ndcg@10": 0.3432,
+        "ndcg@10_ci95": [
+          0.31,
+          0.3778
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      },
+      "rrf60": {
+        "mrr@10": 0.5604,
+        "ndcg@10": 0.3463,
+        "ndcg@10_ci95": [
+          0.3133,
+          0.3812
+        ],
+        "queries": 323,
+        "recall@100": 0.3137
+      }
+    },
+    "note": "Scratch run used embed batch_size=256 (SciFact reproduction used repo DenseIndex.build default batching); same embedder/retrieval/fusion code. Index build 2624.8s in that environment.",
+    "paired_vs_rrf60": {
+      "rrf10_minus_rrf60": {
+        "ci95": [
+          0.002,
+          0.0124
+        ],
+        "losses": 51,
+        "mean_delta": 0.0069,
+        "ties": 200,
+        "wins": 72
+      },
+      "rrf120_minus_rrf60": {
+        "ci95": [
+          -0.0035,
+          -0.0007
+        ],
+        "losses": 31,
+        "mean_delta": -0.002,
+        "ties": 282,
+        "wins": 10
+      },
+      "rrf1_minus_rrf60": {
+        "ci95": [
+          -0.0023,
+          0.0163
+        ],
+        "losses": 76,
+        "mean_delta": 0.0068,
+        "ties": 164,
+        "wins": 83
+      },
+      "rrf240_minus_rrf60": {
+        "ci95": [
+          -0.0038,
+          -0.0011
+        ],
+        "losses": 34,
+        "mean_delta": -0.0024,
+        "ties": 278,
+        "wins": 11
+      },
+      "rrf30_minus_rrf60": {
+        "ci95": [
+          0.002,
+          0.0077
+        ],
+        "losses": 25,
+        "mean_delta": 0.0045,
+        "ties": 254,
+        "wins": 44
+      },
+      "rrf500_minus_rrf60": {
+        "ci95": [
+          -0.0049,
+          -0.0016
+        ],
+        "losses": 35,
+        "mean_delta": -0.0032,
+        "ties": 275,
+        "wins": 13
+      },
+      "rrf5_minus_rrf60": {
+        "ci95": [
+          0.0031,
+          0.0172
+        ],
+        "losses": 59,
+        "mean_delta": 0.01,
+        "ties": 182,
+        "wins": 82
+      }
+    },
+    "primary_prespecified_contrast": "rrf1_minus_rrf60"
+  },
+  "note": "Fusion sensitivity analysis (2026-12-05). Shipped default rrf_k=60 at candidates=100 is UNCHANGED. Sweeps are sensitivity analyses on the evaluated test sets; held-out query-split validation was performed within SciFact only. NFCorpus was not used to select the primary contrast (rrf_k=1 vs 60 prespecified from SciFact held-out results).",
+  "scifact_ablation_candidates100": {
+    "candidates_sweep_at_rrf60": {
+      "10": {
+        "mrr@10": 0.6805,
+        "ndcg@10": 0.7195,
+        "ndcg@10_ci95": [
+          0.6773,
+          0.7618
+        ],
+        "queries": 300,
+        "recall@100": 0.8952
+      },
+      "100": {
+        "mrr@10": 0.6736,
+        "ndcg@10": 0.7029,
+        "ndcg@10_ci95": [
+          0.6577,
+          0.7477
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "1000": {
+        "mrr@10": 0.6761,
+        "ndcg@10": 0.708,
+        "ndcg@10_ci95": [
+          0.6646,
+          0.7516
+        ],
+        "queries": 300,
+        "recall@100": 0.9683
+      },
+      "20": {
+        "mrr@10": 0.6802,
+        "ndcg@10": 0.7181,
+        "ndcg@10_ci95": [
+          0.6752,
+          0.7594
+        ],
+        "queries": 300,
+        "recall@100": 0.932
+      },
+      "50": {
+        "mrr@10": 0.6767,
+        "ndcg@10": 0.7106,
+        "ndcg@10_ci95": [
+          0.6661,
+          0.7533
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "500": {
+        "mrr@10": 0.6761,
+        "ndcg@10": 0.708,
+        "ndcg@10_ci95": [
+          0.6646,
+          0.7516
+        ],
+        "queries": 300,
+        "recall@100": 0.9683
+      }
+    },
+    "rrf_k_sweep": {
+      "1": {
+        "mrr@10": 0.6946,
+        "ndcg@10": 0.7316,
+        "ndcg@10_ci95": [
+          0.6907,
+          0.7731
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "10": {
+        "mrr@10": 0.6848,
+        "ndcg@10": 0.7209,
+        "ndcg@10_ci95": [
+          0.6774,
+          0.7635
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "120": {
+        "mrr@10": 0.6732,
+        "ndcg@10": 0.7019,
+        "ndcg@10_ci95": [
+          0.6562,
+          0.7468
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "240": {
+        "mrr@10": 0.6726,
+        "ndcg@10": 0.701,
+        "ndcg@10_ci95": [
+          0.6556,
+          0.7454
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "30": {
+        "mrr@10": 0.6783,
+        "ndcg@10": 0.7114,
+        "ndcg@10_ci95": [
+          0.6673,
+          0.7547
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "5": {
+        "mrr@10": 0.6886,
+        "ndcg@10": 0.727,
+        "ndcg@10_ci95": [
+          0.6843,
+          0.7677
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "500": {
+        "mrr@10": 0.6726,
+        "ndcg@10": 0.7009,
+        "ndcg@10_ci95": [
+          0.6555,
+          0.7456
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      },
+      "60": {
+        "mrr@10": 0.6736,
+        "ndcg@10": 0.7029,
+        "ndcg@10_ci95": [
+          0.6577,
+          0.7477
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      }
+    },
+    "verification": "candidates=500 vs 1000 aggregates identical at 4dp verified by independent replication from dumped rankings (per-query nDCG@10 identical 300/300)."
+  },
+  "scifact_heldout_validation": {
+    "canonical_split": {
+      "tune_A_test_B": {
+        "paired_delta_test_k1_minus_k60": {
+          "ci95": [
+            0.0146,
+            0.0622
+          ],
+          "mean": 0.0374
+        },
+        "selected_rrf_k": 1,
+        "test_n": 149,
+        "test_rrf1": {
+          "mrr@10": 0.6666,
+          "n": 149,
+          "ndcg@10": 0.7051,
+          "ndcg@10_ci95": [
+            0.644,
+            0.7646
+          ],
+          "recall@100": 0.9463
+        },
+        "test_rrf60": {
+          "mrr@10": 0.6393,
+          "n": 149,
+          "ndcg@10": 0.6677,
+          "ndcg@10_ci95": [
+            0.6021,
+            0.7326
+          ],
+          "recall@100": 0.9463
+        },
+        "test_selected": {
+          "mrr@10": 0.6666,
+          "n": 149,
+          "ndcg@10": 0.7051,
+          "ndcg@10_ci95": [
+            0.644,
+            0.7646
+          ],
+          "recall@100": 0.9463
+        },
+        "train_n": 151,
+        "train_ndcg@10": 0.7577
+      },
+      "tune_B_test_A": {
+        "paired_delta_test_k1_minus_k60": {
+          "ci95": [
+            -0.0051,
+            0.0454
+          ],
+          "mean": 0.02
+        },
+        "selected_rrf_k": 1,
+        "test_n": 151,
+        "test_rrf1": {
+          "mrr@10": 0.7223,
+          "n": 151,
+          "ndcg@10": 0.7577,
+          "ndcg@10_ci95": [
+            0.7002,
+            0.8133
+          ],
+          "recall@100": 0.9834
+        },
+        "test_rrf60": {
+          "mrr@10": 0.7073,
+          "n": 151,
+          "ndcg@10": 0.7377,
+          "ndcg@10_ci95": [
+            0.6776,
+            0.7968
+          ],
+          "recall@100": 0.9834
+        },
+        "test_selected": {
+          "mrr@10": 0.7223,
+          "n": 151,
+          "ndcg@10": 0.7577,
+          "ndcg@10_ci95": [
+            0.7002,
+            0.8133
+          ],
+          "recall@100": 0.9834
+        },
+        "train_n": 149,
+        "train_ndcg@10": 0.7051
+      }
+    },
+    "design": {
+      "candidates": 100,
+      "canonical_split_seed": 20261205,
+      "cv_seed": 20261205,
+      "dataset": "BEIR SciFact (cached Phase 3 reproduction rankings)",
+      "note": "Within-dataset query-split validation. Not external-benchmark validation and not a basis alone for changing the shipped default.",
+      "queries": 300,
+      "repeated_split_seeds": "1000..1049 (both directions = 100 selections)",
+      "rrf_grid": [
+        1,
+        5,
+        10,
+        30,
+        60,
+        120,
+        240,
+        500
+      ],
+      "tie_break": "smallest rrf_k on exact train-score tie"
+    },
+    "five_fold_cv": {
+      "folds": [
+        {
+          "fold": 1,
+          "selected_rrf_k": 1,
+          "test_n": 61,
+          "test_rrf1_ndcg@10": 0.7901,
+          "test_rrf60_ndcg@10": 0.7534,
+          "test_selected_ndcg@10": 0.7901,
+          "train_ndcg@10": 0.7166
+        },
+        {
+          "fold": 2,
+          "selected_rrf_k": 1,
+          "test_n": 61,
+          "test_rrf1_ndcg@10": 0.6434,
+          "test_rrf60_ndcg@10": 0.5977,
+          "test_selected_ndcg@10": 0.6434,
+          "train_ndcg@10": 0.7541
+        },
+        {
+          "fold": 3,
+          "selected_rrf_k": 1,
+          "test_n": 60,
+          "test_rrf1_ndcg@10": 0.727,
+          "test_rrf60_ndcg@10": 0.7395,
+          "test_selected_ndcg@10": 0.727,
+          "train_ndcg@10": 0.7327
+        },
+        {
+          "fold": 4,
+          "selected_rrf_k": 1,
+          "test_n": 59,
+          "test_rrf1_ndcg@10": 0.786,
+          "test_rrf60_ndcg@10": 0.7409,
+          "test_selected_ndcg@10": 0.786,
+          "train_ndcg@10": 0.7183
+        },
+        {
+          "fold": 5,
+          "selected_rrf_k": 1,
+          "test_n": 59,
+          "test_rrf1_ndcg@10": 0.7125,
+          "test_rrf60_ndcg@10": 0.6845,
+          "test_selected_ndcg@10": 0.7125,
+          "train_ndcg@10": 0.7363
+        }
+      ],
+      "pooled": {
+        "rrf1_minus_rrf60": {
+          "ci95": [
+            0.0113,
+            0.0466
+          ],
+          "mean": 0.0286
+        },
+        "selected_policy_minus_rrf60": {
+          "ci95": [
+            0.0113,
+            0.0466
+          ],
+          "mean": 0.0286
+        }
+      }
+    },
+    "repeated_split_half": {
+      "note": "Repeated splits reuse the same 300 queries; intervals across splits describe split-selection stability, not independent-sample significance.",
+      "prespecified_rrf1_minus_rrf60_ci95_across_splits": [
+        0.027,
+        0.0304
+      ],
+      "prespecified_rrf1_minus_rrf60_mean": 0.0287,
+      "selected_policy_minus_rrf60_ci95_across_splits": [
+        0.0255,
+        0.0286
+      ],
+      "selected_policy_minus_rrf60_mean": 0.027,
+      "selection_counts_out_of_100": {
+        "1": 86,
+        "10": 0,
+        "120": 0,
+        "240": 0,
+        "30": 0,
+        "5": 14,
+        "500": 0,
+        "60": 0
+      }
+    },
+    "split_query_counts": {
+      "A": 151,
+      "B": 149,
+      "cv_fold_sizes": [
+        61,
+        61,
+        60,
+        59,
+        59
+      ]
+    }
+  },
+  "scifact_reproduction": {
+    "checksums_match_committed": true,
+    "committed_checksums": {
+      "corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+      "qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+      "queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313"
+    },
+    "committed_index_build_ms": 873090.3,
+    "comparison": [
+      {
+        "method": "bm25",
+        "mrr10_committed": 0.6131,
+        "mrr10_got": 0.6131,
+        "ndcg10_committed": 0.6481,
+        "ndcg10_delta": 0.0,
+        "ndcg10_got": 0.6481,
+        "recall100_committed": 0.8659,
+        "recall100_got": 0.8659
+      },
+      {
+        "method": "dense",
+        "mrr10_committed": 0.6891,
+        "mrr10_got": 0.6891,
+        "ndcg10_committed": 0.7215,
+        "ndcg10_delta": 0.0,
+        "ndcg10_got": 0.7215,
+        "recall100_committed": 0.955,
+        "recall100_got": 0.955
+      },
+      {
+        "method": "hybrid_rrf60_c100",
+        "mrr10_committed": 0.6736,
+        "mrr10_got": 0.6736,
+        "ndcg10_committed": 0.7029,
+        "ndcg10_delta": 0.0,
+        "ndcg10_got": 0.7029,
+        "recall100_committed": 0.965,
+        "recall100_got": 0.965
+      }
+    ],
+    "environment": "Python 3.12.13 venv, numpy 2.5.5, fastembed 0.9.1, BAAI/bge-small-en-v1.5",
+    "method_metrics_reproduced": {
+      "bm25": {
+        "mrr@10": 0.6131,
+        "ndcg@10": 0.6481,
+        "ndcg@10_ci95": [
+          0.6028,
+          0.6942
+        ],
+        "queries": 300,
+        "recall@100": 0.8659
+      },
+      "dense": {
+        "mrr@10": 0.6891,
+        "ndcg@10": 0.7215,
+        "ndcg@10_ci95": [
+          0.6788,
+          0.7651
+        ],
+        "queries": 300,
+        "recall@100": 0.955
+      },
+      "hybrid_rrf60_c100": {
+        "mrr@10": 0.6736,
+        "ndcg@10": 0.7029,
+        "ndcg@10_ci95": [
+          0.6577,
+          0.7477
+        ],
+        "queries": 300,
+        "recall@100": 0.965
+      }
+    },
+    "reproduction_index_build_s": 856.5
+  }
+}
