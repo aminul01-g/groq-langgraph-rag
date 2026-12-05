@@ -30,6 +30,18 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     scifact.add_argument("--max-queries", type=int, default=None)
     scifact.add_argument("--rerank", action="store_true", help="reserved for the next tranche")
+
+    ask = subparsers.add_parser("ask", help="ask a question against a document corpus")
+    ask.add_argument("question")
+    ask.add_argument("--corpus", type=Path, default=Path("eval/corpus"))
+    ask.add_argument("--embedder", choices=["fastembed", "hashing"], default="fastembed")
+    ask.add_argument(
+        "--generator",
+        choices=["template", "openai-compatible"],
+        default="template",
+        help="template is the offline extractive baseline; openai-compatible needs an endpoint",
+    )
+    ask.add_argument("--top-k", type=int, default=5)
     return parser
 
 
@@ -47,7 +59,53 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(render_table(results))
         return 0
+    if args.command == "ask":
+        return _run_ask(args)
     return 1
+
+
+def _run_ask(args: argparse.Namespace) -> int:
+    import os
+
+    from grounded.chunking import chunk_document
+    from grounded.embeddings import FastEmbedEmbedder, HashingEmbedder
+    from grounded.generation import (
+        Generator,
+        OpenAICompatibleGenerator,
+        TemplateGenerator,
+    )
+    from grounded.pipeline import GroundedPipeline, build_searcher
+
+    embedder = HashingEmbedder() if args.embedder == "hashing" else FastEmbedEmbedder()
+    chunks = []
+    for path in sorted(args.corpus.rglob("*")):
+        if path.is_file() and path.suffix.lower() in {".md", ".txt"}:
+            chunks.extend(chunk_document(path.stem, path.read_text(encoding="utf-8")))
+    if not chunks:
+        print(f"No documents found under {args.corpus}", file=sys.stderr)
+        return 2
+
+    generator: Generator
+    if args.generator == "template":
+        generator = TemplateGenerator()
+    else:
+        base_url = os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+        model = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
+        generator = OpenAICompatibleGenerator(base_url=base_url, model=model)
+
+    pipeline = GroundedPipeline(build_searcher(chunks, embedder), generator)
+    trace = pipeline.ask(args.question)
+    if trace.answer is None or trace.answer.abstained:
+        print("INSUFFICIENT_EVIDENCE")
+        print(f"route={trace.route} reason={trace.meta.get('abstain_reason', '')}")
+        return 0
+    print(trace.answer.text)
+    print()
+    print(f"model={trace.answer.model} route={trace.route}")
+    for citation in trace.answer.citations:
+        mark = "supported" if citation.supported else "UNSUPPORTED"
+        print(f"- [{mark}] {citation.sentence[:120]} ({citation.reason})")
+    return 0
 
 
 def render_table(results: dict[str, object]) -> str:

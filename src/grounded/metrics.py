@@ -86,3 +86,30 @@ def bootstrap_ci(
     means = array[indices].mean(axis=1)
     low, high = np.quantile(means, [alpha / 2, 1 - alpha / 2])
     return (float(low), float(high))
+
+
+def token_f1(prediction: str, reference: str) -> float:
+    """Bag-of-words F1 between a prediction and a reference answer (SQuAD-style)."""
+
+    pred_tokens = prediction.lower().split()
+    ref_tokens = reference.lower().split()
+    if not pred_tokens or not ref_tokens:
+        return 0.0
+    from collections import Counter
+
+    common = Counter(pred_tokens) & Counter(ref_tokens)
+    overlap = sum(common.values())
+    if overlap == 0:
+        return 0.0
+    precision = overlap / len(pred_tokens)
+    recall = overlap / len(ref_tokens)
+    return 2 * precision * recall / (precision + recall)
+
+
+def exact_match(prediction: str, reference: str) -> float:
+    """Normalised exact match (lowercased, whitespace-collapsed)."""
+
+    def norm(text: str) -> str:
+        return " ".join(text.lower().split())
+
+    return 1.0 if norm(prediction) == norm(reference) else 0.0
