@@ -2,6 +2,49 @@
 
 A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGraph**, **Groq**, **Pinecone**, and **Streamlit**. Combines document-based knowledge retrieval with real-time web search capabilities for comprehensive answers.
 
+## Flagship v1 — measured retrieval core (`grounded/` package)
+
+The `grounded/` package is a new, local-first retrieval core whose central design rule is that **every number must be reproducible by a reviewer from a clean clone**. It uses local ONNX embeddings (`BAAI/bge-small-en-v1.5`) and an exact cosine index — no hosted vector database or API key needed to reproduce retrieval metrics. Chunks carry content-addressed IDs and source offsets, so citations and evaluation labels reference verifiable evidence.
+
+Measured on the public **BEIR SciFact** benchmark (5,183 documents, 300 test queries, external qrels; dataset SHA-256 checksums recorded in `benchmarks/results/scifact-results.json`):
+
+| Method | nDCG@10 | 95% CI | Recall@100 | MRR@10 |
+|---|---:|---|---:|---:|
+| BM25 | 0.6481 | [0.603, 0.694] | 0.8659 | 0.6131 |
+| Dense (bge-small) | 0.7215 | [0.679, 0.765] | 0.9550 | 0.6891 |
+| Hybrid (RRF) | 0.7029 | [0.658, 0.748] | 0.9650 | 0.6736 |
+
+Honest reading: dense retrieval beats the hybrid on nDCG@10/MRR@10 within overlapping confidence intervals, while the hybrid achieves the best Recall@100. BM25 here is unstemmed, which understates lexical baselines (published BEIR BM25 ≈ 0.665). Protocol and limitations: [docs/benchmark-protocol.md](docs/benchmark-protocol.md). Prototype assessment: [docs/assessment.md](docs/assessment.md).
+
+### Grounded QA — SQuAD v2 sample (seed 7, 100 answerable + 100 unanswerable)
+
+| Generator | Retrieval R@5 | Containment | Token F1 | Citation gold acc. | Correct refusal | Over-refusal |
+|---|---:|---:|---:|---:|---:|---:|
+| Extractive (offline baseline) | 0.9800 | 0.8000 | 0.0509 | 0.3433 | 0.0000 | 0.0000 |
+| LLM subset (20+20, exploratory) | 1.0000 | 0.8947 | 0.2072 | 0.9500 | 0.6500 | 0.0500 |
+
+The contrast is the finding: retrieval of the gold passage is nearly perfect (0.98), yet the extractive baseline never refuses unanswerable questions and cites the gold passage only 34% of the time. Evidence *sufficiency* — not retrieval — is the binding constraint, and the LLM generator's refusal path closes most of that gap (0.65 correct refusal, 0.95 citation gold accuracy). Full results with dataset checksums: `benchmarks/results/squad-results.json`, `benchmarks/results/squad-results-llm.json`.
+
+Reproduce:
+
+```bash
+pip install -e ".[dev,serve]"
+python -m grounded.cli benchmark scifact --embedder fastembed
+python -m grounded.cli benchmark squad --embedder fastembed --generator template
+```
+
+Run the service (typed `/ask` API, `/healthz` + `/readyz`, Prometheus-style
+`/metrics`, rate limiting, timeouts; see [docs/serving.md](docs/serving.md)):
+
+```bash
+grounded-serve --corpus eval/corpus --port 8000   # or: docker build -t grounded-rag .
+```
+
+**Live demo:** UI https://grounded-rag-demo.pages.dev · API
+https://grounded-rag-demo.onrender.com (Render free tier — first request
+after idle may take ~30–60s to wake). Technical case study:
+[docs/case-study.md](docs/case-study.md).
+
 ## What this demonstrates
 - Router-based orchestration: a LangGraph agent chooses between document retrieval, web search, or a direct answer.
 - A documented indexing pipeline: PDF extraction, 1,000-character chunks with 200-character overlap, 384-dimensional embeddings, Pinecone storage.

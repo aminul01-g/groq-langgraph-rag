@@ -1,0 +1,14 @@
+# Render Blueprint — Grounded RAG demo service.
+# Apply: render.com -> New -> Blueprint -> connect this repo (branch flagship/grounded-rag-v1).
+# Or manually: New Web Service -> Docker -> Dockerfile at repo root, health check /healthz.
+services:
+  - type: web
+    name: grounded-rag-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: GROUNDED_CORPUS
+        value: /app/demo-corpus

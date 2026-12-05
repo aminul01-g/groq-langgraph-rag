@@ -114,3 +114,14 @@ mlruns/
 *.xlsx
 *.ppt
 *.pptx
+
+# Benchmark data (downloaded; checksums recorded in results files)
+benchmarks/datasets/
+.venv/
+
+# Flagship runtime image (tracked)
+!Dockerfile
+
+.wrangler/
+
+demo-site/
