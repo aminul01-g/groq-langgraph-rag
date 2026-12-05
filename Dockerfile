@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    GROUNDED_CORPUS=/app/eval/corpus
+
+WORKDIR /app
+
+RUN pip install uv
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+COPY eval/corpus ./eval/corpus
+
+# Install the serving extra and pre-fetch the embedding model so the
+# container runs offline after build.
+RUN uv pip install --system ".[serve]" \
+ && python -c "from fastembed import TextEmbedding; m = TextEmbedding('BAAI/bge-small-en-v1.5'); list(m.embed(['warmup']))"
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+
+CMD ["grounded-serve", "--host", "0.0.0.0", "--port", "8000"]

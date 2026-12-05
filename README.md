@@ -28,8 +28,16 @@ The contrast is the finding: retrieval of the gold passage is nearly perfect (0.
 Reproduce:
 
 ```bash
-pip install -e .[dev]
+pip install -e ".[dev,serve]"
 python -m grounded.cli benchmark scifact --embedder fastembed
+python -m grounded.cli benchmark squad --embedder fastembed --generator template
+```
+
+Run the service (typed `/ask` API, `/healthz` + `/readyz`, Prometheus-style
+`/metrics`, rate limiting, timeouts; see [docs/serving.md](docs/serving.md)):
+
+```bash
+grounded-serve --corpus eval/corpus --port 8000   # or: docker build -t grounded-rag .
 ```
 
 ## What this demonstrates

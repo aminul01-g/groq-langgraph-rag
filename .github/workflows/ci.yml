@@ -26,3 +26,18 @@ jobs:
         run: python -m pytest tests -q --cov=grounded --cov-report=term-missing --cov-fail-under=60
       - name: Retrieval smoke (hashing embedder, no network)
         run: python -m grounded.cli benchmark scifact --embedder hashing --max-queries 25 --out /tmp/bench-smoke
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t grounded-rag:ci .
+      - name: Smoke run (health, readiness, one cited answer)
+        run: |
+          docker run -d --name grounded-smoke -p 8000:8000 grounded-rag:ci
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/healthz && break; sleep 2; done
+          curl -sf http://127.0.0.1:8000/readyz
+          curl -sf -X POST http://127.0.0.1:8000/ask -H 'Content-Type: application/json' -d '{"question":"Which port does the FastAPI backend run on?"}' | head -c 400; echo
+          docker logs grounded-smoke | tail -3
+          docker rm -f grounded-smoke
