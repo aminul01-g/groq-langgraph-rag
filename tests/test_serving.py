@@ -48,6 +48,7 @@ def test_demo_page_served_at_root():
     assert "text/html" in response.headers["content-type"]
     assert "Grounded RAG" in response.text
     assert "/ask" in response.text
+    assert "API_BASE" in response.text
 
 
 def test_health_and_ready():

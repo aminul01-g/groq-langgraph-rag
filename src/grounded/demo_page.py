@@ -51,10 +51,11 @@ baseline. Corpus: the project architecture docs.</p>
 const form = document.getElementById('ask-form');
 const input = document.getElementById('q');
 const result = document.getElementById('result');
+const API_BASE = window.API_BASE || '';
 function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function ask(question){
   result.innerHTML = '<p class="meta">Asking…</p>';
-  const res = await fetch('/ask', {method:'POST', headers:{'Content-Type':'application/json'},
+  const res = await fetch(API_BASE + '/ask', {method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({question})});
   const data = await res.json();
   if (data.abstained){

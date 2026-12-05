@@ -55,9 +55,7 @@ def main() -> int:
     sequential = int(sys.argv[2]) if len(sys.argv) > 2 else 30
     concurrency = int(sys.argv[3]) if len(sys.argv) > 3 else 5
 
-    sequential_results = [
-        _ask(base, QUESTIONS[i % len(QUESTIONS)]) for i in range(sequential)
-    ]
+    sequential_results = [_ask(base, QUESTIONS[i % len(QUESTIONS)]) for i in range(sequential)]
     _summarize("sequential", sequential_results)
 
     concurrent_results: list[tuple[int, float]] = []

@@ -5,7 +5,12 @@ The service honours the `PORT` env var (default 8000), ships a `Dockerfile`
 any Docker-capable host works. Hugging Face Docker Spaces now require PRO
 (creation returns 402 on free accounts), so the default path is Render.
 
-## Render (free tier, recommended)
+## Render (free tier, recommended) — backend half
+
+Status: **Cloudflare Pages UI is live** at https://grounded-rag-demo.pages.dev
+(project `grounded-rag-demo`). It currently points at the provisional backend
+URL `https://grounded-rag-demo.onrender.com`; completing the Render step below
+and re-exporting (30 seconds) makes the demo fully functional.
 
 1. Create/login at render.com, connect the GitHub account.
 2. **New → Web Service** (or New → Blueprint using `render.yaml` in this repo).
@@ -13,11 +18,21 @@ any Docker-capable host works. Hugging Face Docker Spaces now require PRO
    - Runtime: Docker, Dockerfile at repo root
    - Health check path: `/healthz`
 3. Deploy. First build takes a few minutes (deps + embedding model fetch).
-4. The demo UI is at `/`; the API is `POST /ask`.
+4. Note the service URL Render assigns (expected
+   `https://grounded-rag-demo.onrender.com`; may gain a suffix if taken).
+5. Point the Pages UI at it and redeploy:
+
+   ```bash
+   python scripts/export_demo.py --api-base https://YOUR-SERVICE.onrender.com
+   wrangler pages deploy demo-site --project-name grounded-rag-demo --branch main --commit-dirty=true
+   ```
+
+6. Verify: open https://grounded-rag-demo.pages.dev and ask "Which port does
+   the FastAPI backend run on?"
 
 Free-tier behaviour: the service sleeps after ~15 minutes idle and wakes on
 the next request (~30–60s cold start, since the model is baked into the image
-it does not re-download). Document the URL in the README once live.
+it does not re-download). CORS is enabled on the API by default.
 
 ## Hugging Face Spaces (if PRO)
 
