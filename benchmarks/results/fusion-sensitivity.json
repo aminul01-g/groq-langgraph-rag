@@ -700,6 +700,75 @@
       "hybrid_rrf60_c100": 0.7029
     }
   },
+  "scifact_embedder_ablation": {
+    "alternative_embedder": "sentence-transformers/all-MiniLM-L6-v2",
+    "bge_references_committed": {
+      "dense": {
+        "mrr@10": 0.6891,
+        "ndcg@10": 0.7215,
+        "recall@100": 0.955
+      },
+      "hybrid60": {
+        "mrr@10": 0.6736,
+        "ndcg@10": 0.7029,
+        "recall@100": 0.965
+      }
+    },
+    "bm25_control": {
+      "mrr@10": 0.6131,
+      "ndcg@10": 0.6481,
+      "ndcg@10_ci95": [
+        0.6028,
+        0.6942
+      ],
+      "queries": 300,
+      "recall@100": 0.8659
+    },
+    "minilm_dense": {
+      "mrr@10": 0.6068,
+      "ndcg@10": 0.6484,
+      "ndcg@10_ci95": [
+        0.6025,
+        0.6944
+      ],
+      "queries": 300,
+      "recall@100": 0.925
+    },
+    "minilm_hybrid60": {
+      "mrr@10": 0.6525,
+      "ndcg@10": 0.6835,
+      "ndcg@10_ci95": [
+        0.6389,
+        0.7283
+      ],
+      "queries": 300,
+      "recall@100": 0.9617
+    },
+    "note": "Dense indexes built with DenseIndex.build repo-default batching in both cases. MiniLM index build 143s vs bge-small ~856s in the reproduction environment (environment observation, not a general speed claim).",
+    "paired_vs_bge": {
+      "minilm_dense_minus_bge_dense": {
+        "ci95": [
+          -0.1019,
+          -0.0449
+        ],
+        "losses": 82,
+        "mean_delta": -0.073,
+        "ties": 179,
+        "wins": 39
+      },
+      "minilm_hybrid60_minus_bge_hybrid60": {
+        "ci95": [
+          -0.038,
+          -0.0014
+        ],
+        "losses": 48,
+        "mean_delta": -0.0194,
+        "ties": 219,
+        "wins": 33
+      }
+    },
+    "protocol": "one variable (embedder); BM25/chunking/candidates=100/rrf_k=60 fixed at shipped values; repo modules end-to-end"
+  },
   "scifact_heldout_validation": {
     "canonical_split": {
       "tune_A_test_B": {
