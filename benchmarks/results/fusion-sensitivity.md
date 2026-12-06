@@ -105,20 +105,63 @@ rrf10 +0.0069, rrf30 +0.0045) and higher-k rows slightly negative, but picking
 the grid maximum (rrf_k=5) from this table would be tuning on NFCorpus and is
 explicitly not done here.
 
-## 5. Interpretation
+## 5. External check: BEIR ArguAna
 
-- Low rrf_k (1–30) point estimates sit at or above the shipped 60 on **both**
-  datasets, with monotonic decline as k grows. The effect is much larger on
-  SciFact (held-out +0.0286) than NFCorpus (prespecified +0.0068, CI includes 0).
+Same pipeline (one chunk per document, BM25 k1=1.5/b=0.75, bge-small dense,
+candidates=100). 8,674 documents, 1,406 test queries, exactly 1 relevant
+document per query (all qrel grades 1.0). Dataset SHA-256s are recorded in the
+JSON. Index build took 5500.3 s in that environment (embed batch_size=256).
+
+The primary contrast (rrf_k=1 vs shipped 60) was prespecified from the SciFact
+held-out results before this run, as for NFCorpus.
+
+| Method | nDCG@10 | 95% CI | Recall@100 | MRR@10 |
+|---|---:|---|---:|---:|
+| BM25 | 0.3290 | [0.3162, 0.3419] | 0.9381 | 0.2130 |
+| Dense | 0.4303 | [0.4192, 0.4414] | 0.9886 | 0.2976 |
+| rrf_k=1 | 0.4223 | [0.4116, 0.4326] | 0.9886 | 0.2861 |
+| rrf_k=5 | 0.4217 | [0.4113, 0.4316] | 0.9886 | 0.2851 |
+| rrf_k=10 | 0.4197 | [0.4089, 0.4301] | 0.9886 | 0.2831 |
+| rrf_k=30 | 0.4138 | [0.4029, 0.4243] | 0.9886 | 0.2794 |
+| **rrf_k=60 (shipped)** | **0.4109** | **[0.4000, 0.4217]** | **0.9886** | **0.2782** |
+| rrf_k=500 | 0.4081 | [0.3968, 0.4190] | 0.9886 | 0.2769 |
+
+Paired per-query deltas vs rrf_k=60 (nDCG@10): rrf1 **+0.0113, 95% CI
+[0.0057, 0.0165]** (wins/ties/losses 239/953/214) — this interval excludes zero.
+rrf5 (+0.0108), rrf10 (+0.0088) and rrf30 (+0.0029) intervals also exclude zero;
+rrf120+ are slightly negative. These secondary rows are sensitivity only.
+
+Two qualifications matter. First, dense-alone (0.4303) beats every hybrid
+configuration on ArguAna, so fusion itself is not beneficial here at any k —
+the k effect is an ordering effect within the hybrid family. Second, ArguAna
+was scoped as a check with a stronger lexical system, but under this pipeline
+dense still beats BM25 by a wide margin (0.4303 vs 0.3290; in-house BM25 is
+unstemmed, which understates lexical baselines). A genuinely lexical-dominant
+regime remains untested by these three datasets.
+
+## 6. Interpretation
+
+- The prespecified rrf_k=1 vs shipped 60 contrast, across three datasets:
+  SciFact held-out pooled **+0.0286** (CI [0.0113, 0.0466], excludes 0);
+  NFCorpus **+0.0068** (CI [-0.0023, 0.0163], includes 0);
+  ArguAna **+0.0113** (CI [0.0057, 0.0165], excludes 0).
+  Direction is consistent (low k ≥ shipped everywhere, monotonic decline in k
+  on all three), magnitude is dataset-dependent, and one of three external
+  intervals still includes zero.
 - With two retrievers of unequal strength, large k dilutes the stronger system's
   top ranks; small k preserves them. How much that matters depends on the
-  strength gap and relevance density, which differ across these datasets.
-- **No default change is justified by this evidence alone.** Changing the shipped
-  rrf_k from this sensitivity analysis — on either dataset — would be test-set
-  tuning. A defensible change needs a pre-registered selection rule validated on
-  a further held-out dataset where the lexical system is stronger.
+  strength gap and relevance density, which differ across these datasets
+  (relevant/query: SciFact mostly 1, NFCorpus median 16, ArguAna exactly 1
+  with dense merely moderate).
+- **No default change is made by this document.** Changing the shipped rrf_k
+  from any single grid above would be test-set tuning. If a change is ever
+  proposed, the candidate justified by this evidence chain is k=1 — selected
+  on SciFact held-out folds *before* the external runs, not picked from any
+  external grid maximum (NFCorpus grid max was k=5; ArguAna's was k=1) — and it
+  should be proposed as a separate code change with updated headline tables.
+  A lexical-dominant regime test is still missing from the evidence chain.
 - The shipped value (60, the original RRF paper's constant, kept untuned) sits at
-  the flat end of both curves, which is the safe place for an untuned default.
+  the flat end of all three curves, which is the safe place for an untuned default.
 
 ## Reproducibility note
 
@@ -132,3 +175,7 @@ environment. The NFCorpus run used the same modules with embed batch_size=256
 indexes in that environment. Ranking dumps from these runs are retained by the
 author and are not committed; the JSON alongside this file contains the reported
 metrics, checksums, and split-validation summaries needed to audit the tables.
+The ArguAna run used the same scratch harness generalized to a BEIR slug
+(download, checksum, index, sweep); its index build took 5500.3 s in that
+environment (8,674 documents, embed batch_size=256). Its checksums and paired
+contrasts are recorded in the JSON (`arguana_external`).

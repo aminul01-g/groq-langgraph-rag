@@ -1,4 +1,223 @@
 {
+  "arguana_external": {
+    "config": {
+      "bm25": {
+        "b": 0.75,
+        "k1": 1.5
+      },
+      "candidates": 100,
+      "chunking": "one chunk per document (title + '. ' + text), same as SciFact core",
+      "embed_batch_size": 256,
+      "embedder": "BAAI/bge-small-en-v1.5",
+      "index_build_s": 5500.3,
+      "numpy": "2.5.5",
+      "rrf_grid": [
+        1,
+        5,
+        10,
+        30,
+        60,
+        120,
+        240,
+        500
+      ]
+    },
+    "dataset": {
+      "checksums": {
+        "corpus.jsonl": "0627982cec4ee896df6dc98604ef6b499c83fd87a19eaaeb3f23b88bbef6cbce",
+        "qrels/test.tsv": "0c47b481fa8b47fb9ca5e74bc8a017bdea14518c0e4a5d21345291180b3aca76",
+        "queries.jsonl": "f8b7c903f95d9a2d291de3915a8fac25085e9db679f19f59fea4145bfd1df618"
+      },
+      "documents": 8674,
+      "name": "BEIR arguana (test qrels)",
+      "positive_relevant_per_query_min_median_max": [
+        1,
+        1,
+        1
+      ],
+      "queries_evaluated": 1406,
+      "queries_in_file": 1406,
+      "score_distribution": {
+        "1.0": 1406
+      }
+    },
+    "methods": {
+      "bm25": {
+        "mrr@10": 0.213,
+        "ndcg@10": 0.329,
+        "ndcg@10_ci95": [
+          0.3162,
+          0.3419
+        ],
+        "queries": 1406,
+        "recall@100": 0.9381
+      },
+      "dense": {
+        "mrr@10": 0.2976,
+        "ndcg@10": 0.4303,
+        "ndcg@10_ci95": [
+          0.4192,
+          0.4414
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf1": {
+        "mrr@10": 0.2861,
+        "ndcg@10": 0.4223,
+        "ndcg@10_ci95": [
+          0.4116,
+          0.4326
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf10": {
+        "mrr@10": 0.2831,
+        "ndcg@10": 0.4197,
+        "ndcg@10_ci95": [
+          0.4089,
+          0.4301
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf120": {
+        "mrr@10": 0.2773,
+        "ndcg@10": 0.409,
+        "ndcg@10_ci95": [
+          0.398,
+          0.42
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf240": {
+        "mrr@10": 0.2769,
+        "ndcg@10": 0.4083,
+        "ndcg@10_ci95": [
+          0.397,
+          0.4193
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf30": {
+        "mrr@10": 0.2794,
+        "ndcg@10": 0.4138,
+        "ndcg@10_ci95": [
+          0.4029,
+          0.4243
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf5": {
+        "mrr@10": 0.2851,
+        "ndcg@10": 0.4217,
+        "ndcg@10_ci95": [
+          0.4113,
+          0.4316
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf500": {
+        "mrr@10": 0.2769,
+        "ndcg@10": 0.4081,
+        "ndcg@10_ci95": [
+          0.3968,
+          0.419
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      },
+      "rrf60": {
+        "mrr@10": 0.2782,
+        "ndcg@10": 0.4109,
+        "ndcg@10_ci95": [
+          0.4,
+          0.4217
+        ],
+        "queries": 1406,
+        "recall@100": 0.9886
+      }
+    },
+    "note": "Scratch run with embed batch_size=256; same embedder/retrieval/fusion code as SciFact/NFCorpus runs. Index build 5500.3s in that environment (8674 docs). ArguAna was scoped as a lexical-stronger check, but under this pipeline dense (0.4303) still beats BM25 (0.3290) and dense-alone beats every hybrid config; a lexical-dominant regime remains untested by these three datasets.",
+    "paired_vs_rrf60": {
+      "rrf10_minus_rrf60": {
+        "ci95": [
+          0.0055,
+          0.0122
+        ],
+        "losses": 89,
+        "mean_delta": 0.0088,
+        "ties": 1172,
+        "wins": 145
+      },
+      "rrf120_minus_rrf60": {
+        "ci95": [
+          -0.0033,
+          -0.0007
+        ],
+        "losses": 27,
+        "mean_delta": -0.0019,
+        "ties": 1370,
+        "wins": 9
+      },
+      "rrf1_minus_rrf60": {
+        "ci95": [
+          0.0057,
+          0.0165
+        ],
+        "losses": 214,
+        "mean_delta": 0.0113,
+        "ties": 953,
+        "wins": 239
+      },
+      "rrf240_minus_rrf60": {
+        "ci95": [
+          -0.0044,
+          -0.001
+        ],
+        "losses": 38,
+        "mean_delta": -0.0027,
+        "ties": 1355,
+        "wins": 13
+      },
+      "rrf30_minus_rrf60": {
+        "ci95": [
+          0.0014,
+          0.0046
+        ],
+        "losses": 20,
+        "mean_delta": 0.0029,
+        "ties": 1333,
+        "wins": 53
+      },
+      "rrf500_minus_rrf60": {
+        "ci95": [
+          -0.0046,
+          -0.0012
+        ],
+        "losses": 42,
+        "mean_delta": -0.0029,
+        "ties": 1351,
+        "wins": 13
+      },
+      "rrf5_minus_rrf60": {
+        "ci95": [
+          0.0065,
+          0.015
+        ],
+        "losses": 137,
+        "mean_delta": 0.0108,
+        "ties": 1079,
+        "wins": 190
+      }
+    },
+    "primary_prespecified_contrast": "rrf1_minus_rrf60"
+  },
   "nfcorpus_external": {
     "config": {
       "bm25": {
@@ -219,7 +438,7 @@
     },
     "primary_prespecified_contrast": "rrf1_minus_rrf60"
   },
-  "note": "Fusion sensitivity analysis (2026-12-05). Shipped default rrf_k=60 at candidates=100 is UNCHANGED. Sweeps are sensitivity analyses on the evaluated test sets; held-out query-split validation was performed within SciFact only. NFCorpus was not used to select the primary contrast (rrf_k=1 vs 60 prespecified from SciFact held-out results).",
+  "note": "Fusion sensitivity analysis (2026-12-05). Shipped default rrf_k=60 at candidates=100 is UNCHANGED. Sweeps are sensitivity analyses on the evaluated test sets; held-out query-split validation was performed within SciFact only. NFCorpus and ArguAna were not used to select the primary contrast (rrf_k=1 vs 60 prespecified from SciFact held-out results).",
   "scifact_ablation_candidates100": {
     "candidates_sweep_at_rrf60": {
       "10": {
