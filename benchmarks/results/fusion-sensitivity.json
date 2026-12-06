@@ -586,6 +586,120 @@
     },
     "verification": "candidates=500 vs 1000 aggregates identical at 4dp verified by independent replication from dumped rankings (per-query nDCG@10 identical 300/300)."
   },
+  "scifact_chunking_ablation": {
+    "bm25_slice": {
+      "V0_one_chunk_per_doc": {
+        "chunks": 5183,
+        "mrr@10": 0.6131,
+        "ndcg@10": 0.6481,
+        "ndcg@10_ci95": [
+          0.6028,
+          0.6942
+        ],
+        "queries": 300,
+        "recall@100": 0.8659
+      },
+      "V1_repo_chunker_1200_200_150": {
+        "chunks": 8604,
+        "mrr@10": 0.588,
+        "ndcg@10": 0.6272,
+        "ndcg@10_ci95": [
+          0.5804,
+          0.6724
+        ],
+        "queries": 300,
+        "recall@100": 0.8648
+      },
+      "V2_readme_spec_1000_200_200": {
+        "chunks": 10030,
+        "mrr@10": 0.5918,
+        "ndcg@10": 0.6254,
+        "ndcg@10_ci95": [
+          0.5782,
+          0.6708
+        ],
+        "queries": 300,
+        "recall@100": 0.8563
+      }
+    },
+    "dense_hybrid_slice": {
+      "V1_repo_chunker_1200_200_150": {
+        "bm25_agg": {
+          "mrr@10": 0.588,
+          "ndcg@10": 0.6272,
+          "ndcg@10_ci95": [
+            0.5804,
+            0.6724
+          ],
+          "queries": 300,
+          "recall@100": 0.8648
+        },
+        "chunks": 8604,
+        "dense_agg": {
+          "mrr@10": 0.6838,
+          "ndcg@10": 0.7163,
+          "ndcg@10_ci95": [
+            0.6729,
+            0.7586
+          ],
+          "queries": 300,
+          "recall@100": 0.9517
+        },
+        "hybrid60_agg": {
+          "mrr@10": 0.6642,
+          "ndcg@10": 0.6929,
+          "ndcg@10_ci95": [
+            0.6482,
+            0.7373
+          ],
+          "queries": 300,
+          "recall@100": 0.965
+        }
+      },
+      "V2_readme_spec_1000_200_200": {
+        "bm25_agg": {
+          "mrr@10": 0.5918,
+          "ndcg@10": 0.6254,
+          "ndcg@10_ci95": [
+            0.5782,
+            0.6708
+          ],
+          "queries": 300,
+          "recall@100": 0.8563
+        },
+        "chunks": 10030,
+        "dense_agg": {
+          "mrr@10": 0.7023,
+          "ndcg@10": 0.7316,
+          "ndcg@10_ci95": [
+            0.689,
+            0.7758
+          ],
+          "queries": 300,
+          "recall@100": 0.9383
+        },
+        "hybrid60_agg": {
+          "mrr@10": 0.666,
+          "ndcg@10": 0.6943,
+          "ndcg@10_ci95": [
+            0.6477,
+            0.7391
+          ],
+          "queries": 300,
+          "recall@100": 0.9583
+        }
+      }
+    },
+    "protocol": "BM25 slice: chunk top-100 -> doc first-occurrence aggregation. Dense/hybrid slice: same aggregation per retriever, hybrid = repo reciprocal_rank_fusion (rrf_k=60, candidates=100) over aggregated doc lists. Embedding via DenseIndex.build repo-default batching (V1 737s, V2 707s in that environment).",
+    "reading": "Chunking costs BM25 ~0.02 nDCG@10 (both variants, CIs overlap V0); dense roughly neutral (V1 -0.005) to slightly positive point estimate at V2 (+0.010 nDCG/MRR) with lower recall@100 (0.9383 vs 0.9550); hybrid60 slightly below V0 under both chunkings (-0.010/-0.009), CIs overlap. No paired significance computed for this slice. Production chunking rationale is citation/context granularity for generation, a different objective than doc-level nDCG after aggregation.",
+    "source_observation": "ChunkingConfig.overlap_chars is validated in src/grounded/chunking.py but chunk_document's flush logic does not replicate trailing overlap text into the next chunk (observed in source 2026-12-05).",
+    "v0_reference_committed": {
+      "bm25": 0.6481,
+      "dense": 0.7215,
+      "hybrid_recall@100": 0.965,
+      "hybrid_rrf60_c100": 0.7029
+    }
+  },
   "scifact_heldout_validation": {
     "canonical_split": {
       "tune_A_test_B": {
