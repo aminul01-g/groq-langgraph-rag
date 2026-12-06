@@ -202,6 +202,34 @@ built with `DenseIndex.build` repo-default batching (V1 737 s, V2 707 s in that
 environment). Values in `fusion-sensitivity.json` under
 `scifact_chunking_ablation`.
 
+## 8. Embedder ablation (SciFact)
+
+One variable changed: the dense embedder. BM25 index, one-chunk-per-document
+protocol, candidate depth (100) and hybrid config (rrf_k=60) are fixed at
+shipped values. The alternative is `sentence-transformers/all-MiniLM-L6-v2`
+(384-dim; the original Pinecone-path embedder) vs shipped
+`BAAI/bge-small-en-v1.5`. BM25 control reproduced the committed 0.6481 exactly
+in the same run.
+
+| Dense embedder | Dense nDCG@10 | Dense Recall@100 | Dense MRR@10 | Hybrid60 nDCG@10 | Hybrid Recall@100 |
+|---|---:|---:|---:|---:|---:|
+| **BAAI/bge-small-en-v1.5 (shipped)** | **0.7215** | **0.9550** | **0.6891** | **0.7029** | **0.9650** |
+| sentence-transformers/all-MiniLM-L6-v2 | 0.6484 | 0.9250 | 0.6068 | 0.6835 | 0.9617 |
+
+Paired per-query deltas (MiniLM − bge-small, nDCG@10): dense **−0.0730, 95% CI
+[−0.1019, −0.0449]** (wins/ties/losses 39/179/82); hybrid60 **−0.0194, CI
+[−0.0380, −0.0014]** (33/219/48). Both intervals exclude zero: on SciFact the
+shipped embedder is paired-significantly better, dense-alone by a wide margin
+(MiniLM dense lands at BM25's level, 0.6484 vs 0.6481) and hybrid by a small
+margin (BM25 fusion rescues most of the MiniLM deficit). Index builds in that
+environment: MiniLM 143 s vs bge-small ~856 s under identical repo-default
+batching — an environment observation, not a general speed claim.
+
+With Section 7, both previously unablated choices named in the limitations
+(chunking and embedding) now have recorded sensitivity evidence. No embedder
+change is made or implied: bge-small remains the shipped default on this
+evidence.
+
 ## Reproducibility note
 
 Headline SciFact numbers reproduce with the CLI in the README
