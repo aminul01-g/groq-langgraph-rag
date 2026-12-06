@@ -163,6 +163,45 @@ regime remains untested by these three datasets.
 - The shipped value (60, the original RRF paper's constant, kept untuned) sits at
   the flat end of all three curves, which is the safe place for an untuned default.
 
+## 7. Chunking ablation (SciFact)
+
+One variable at a time from the shipped benchmark configuration (one chunk per
+document). Variants use this repo's `chunk_document`: V1 = `ChunkingConfig`
+defaults (max 1200 / min 200 / overlap 150), V2 = the README production spec
+(max 1000 / overlap 200). Aggregation protocol: chunk-level top-100 hits are
+collapsed to documents by first occurrence (best rank per doc); the hybrid
+fuses the two aggregated doc lists at shipped rrf_k=60.
+
+| Variant | chunks | BM25 | Dense (agg) | Hybrid60 (agg) | Hybrid Recall@100 |
+|---|---:|---:|---:|---:|---:|
+| V0 one-chunk/doc (shipped benchmark) | 5,183 | 0.6481 | 0.7215 | 0.7029 | 0.9650 |
+| V1 repo chunker 1200/200/150 | 8,604 | 0.6272 | 0.7163 | 0.6929 | 0.9650 |
+| V2 README spec 1000/200/200 | 10,030 | 0.6254 | 0.7316 | 0.6943 | 0.9583 |
+
+95% CIs (nDCG@10): V1 dense [0.6729, 0.7586], hybrid [0.6482, 0.7373];
+V2 dense [0.6890, 0.7758], hybrid [0.6477, 0.7391]; V0 CIs as in Section 1 via
+the committed file. All chunked CIs overlap their V0 counterparts; no paired
+significance is claimed for this slice.
+
+Reading: chunking costs BM25 ~0.02 nDCG@10 under both variants (recall nearly
+preserved at V1). Dense is roughly neutral (V1 −0.005) to slightly positive at
+V2 (+0.010 nDCG, MRR 0.7023 vs 0.6891) but with lower Recall@100 (0.9383 vs
+0.9550) — a trade-off, not a win. Hybrid60 sits slightly below V0 under both
+chunkings (−0.010 / −0.009). Production chunking exists for citation/context
+granularity in generation, a different objective than doc-level nDCG after
+aggregation, so this table should not be read as a verdict on the production
+path — only as evidence that chunking buys nothing on this benchmark protocol.
+
+Source observation: `ChunkingConfig.overlap_chars` is validated in
+`src/grounded/chunking.py`, but `chunk_document`'s flush logic does not
+replicate trailing overlap text into the next chunk. The nominal overlap is
+not currently applied; recorded here so the V1/V2 labels are not over-read.
+
+Reproducibility: scratch harness importing this repo's modules; dense indexes
+built with `DenseIndex.build` repo-default batching (V1 737 s, V2 707 s in that
+environment). Values in `fusion-sensitivity.json` under
+`scifact_chunking_ablation`.
+
 ## Reproducibility note
 
 Headline SciFact numbers reproduce with the CLI in the README

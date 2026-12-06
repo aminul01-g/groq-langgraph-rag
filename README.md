@@ -14,7 +14,7 @@ Measured on the public **BEIR SciFact** benchmark (5,183 documents, 300 test que
 | Dense (bge-small) | 0.7215 | [0.679, 0.765] | 0.9550 | 0.6891 |
 | Hybrid (RRF) | 0.7029 | [0.658, 0.748] | 0.9650 | 0.6736 |
 
-Honest reading: dense retrieval beats the hybrid on nDCG@10/MRR@10 within overlapping confidence intervals, while the hybrid achieves the best Recall@100. BM25 here is unstemmed, which understates lexical baselines (published BEIR BM25 ≈ 0.665). Protocol and limitations: [docs/benchmark-protocol.md](docs/benchmark-protocol.md). Prototype assessment: [docs/assessment.md](docs/assessment.md). Fusion sensitivity — rrf_k/candidate-depth sweeps, held-out query-split validation, and NFCorpus + ArguAna external checks (shipped `rrf_k=60` unchanged): [benchmarks/results/fusion-sensitivity.md](benchmarks/results/fusion-sensitivity.md).
+Honest reading: dense retrieval beats the hybrid on nDCG@10/MRR@10 within overlapping confidence intervals, while the hybrid achieves the best Recall@100. BM25 here is unstemmed, which understates lexical baselines (published BEIR BM25 ≈ 0.665). Protocol and limitations: [docs/benchmark-protocol.md](docs/benchmark-protocol.md). Prototype assessment: [docs/assessment.md](docs/assessment.md). Fusion sensitivity — rrf_k/candidate-depth sweeps, a chunking ablation, held-out query-split validation, and NFCorpus + ArguAna external checks (shipped `rrf_k=60` unchanged): [benchmarks/results/fusion-sensitivity.md](benchmarks/results/fusion-sensitivity.md).
 
 ### Grounded QA — SQuAD v2 sample (seed 7, 100 answerable + 100 unanswerable)
 
