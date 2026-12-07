@@ -17,7 +17,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { api, del, getToken, post, setToken } from "./api";
-import { useConfirm, Toasts, ErrorBox } from "./components/ui";
+import { useConfirm, Toasts, ErrorBox, Field } from "./components/ui";
 import OverviewPage from "./pages/Overview";
 import ProvidersPage from "./pages/Providers";
 import KnowledgePage from "./pages/Knowledge";
@@ -190,9 +190,7 @@ export default function App() {
           <h1>{PAGE_TITLES[page]}</h1>
           <div className="spacer" />
           {workspaces.length === 0 ? (
-            <button className="btn btn-primary" onClick={() => setPage("platform")}>
-              Create your first workspace
-            </button>
+            <span className="muted small">No workspace yet</span>
           ) : (
             <select
               className="ws-select"
@@ -213,11 +211,14 @@ export default function App() {
         </header>
         <main className="page">
           {!workspaceId ? (
-            <div className="empty-state">
-              <strong>No workspace yet</strong>
-              <p>Create a workspace to connect providers, build knowledge bases, and start chatting with your documents. A keyless mock provider is seeded automatically.</p>
-              <button className="btn btn-primary" onClick={() => setPage("platform")}>Go to workspace settings</button>
-            </div>
+            <NoWorkspaceOnboarding
+              user={user}
+              toast={toast}
+              onCreated={async () => {
+                await loadWorkspaces();
+                setPage("overview");
+              }}
+            />
           ) : page === "overview" ? (
             <OverviewPage {...pageProps} />
           ) : page === "providers" ? (
@@ -240,6 +241,77 @@ export default function App() {
             <PlatformPage {...pageProps} confirm={confirm} onWorkspacesChanged={loadWorkspaces} onWorkspaceDeleted={async () => { setWorkspaceId(""); await loadWorkspaces(); }} user={user} />
           )}
         </main>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shown whenever the signed-in user has no workspace yet. This must be a
+ * first-class screen (not a button that navigates elsewhere): every other
+ * page needs a workspace id, so routing the user to Settings without a
+ * workspace would loop forever with no way to create one.
+ */
+function NoWorkspaceOnboarding({
+  user,
+  toast,
+  onCreated,
+}: {
+  user: any;
+  toast: (message: string, kind?: "success" | "error") => void;
+  onCreated: () => Promise<void>;
+}) {
+  const [name, setName] = useState("");
+  const [seedMock, setSeedMock] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await post("/api/v1/workspaces", { name: name.trim(), seed_mock_provider: seedMock });
+      toast("Workspace created — welcome to RAG Studio");
+      await onCreated();
+    } catch (err: any) {
+      setError(err?.message || "Failed to create workspace");
+      toast(err?.message || "Failed to create workspace", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div style={{ maxWidth: 520, margin: "40px auto" }}>
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Create your first workspace</h2>
+        <p className="muted">
+          Welcome{user?.name ? `, ${user.name}` : ""}. A workspace holds your AI providers, knowledge bases,
+          documents and traces — and keeps them private to you and the members you invite.
+        </p>
+        <ErrorBox error={error} />
+        <form onSubmit={submit}>
+          <Field label="Workspace name" hint="You can rename it later in Settings.">
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="My Knowledge Workspace"
+              autoFocus
+            />
+          </Field>
+          <label className="check-row">
+            <input type="checkbox" checked={seedMock} onChange={(e) => setSeedMock(e.target.checked)} />
+            Seed a keyless mock provider (chat + embeddings) so I can try everything immediately
+          </label>
+          <div className="row-actions">
+            <button className="btn btn-primary" type="submit" disabled={busy || !name.trim()}>
+              {busy ? "Creating…" : "Create workspace"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
