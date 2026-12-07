@@ -17,12 +17,19 @@ from typing import TypedDict
 from sqlalchemy.orm import Session
 
 from grounded.evidence import build_evidence_map
+from grounded.text import split_sentences
 from grounded.types import Chunk as GroundedChunk
 from grounded.types import Hit as GroundedHit
 from rag_studio.models import Document, ExecutionTrace, KnowledgeBase
 from rag_studio.providers import ProviderError
 from rag_studio.resolvers import resolve_model
-from rag_studio.retrieval import _build_evidence, _chat, hit_to_dict, run_rag
+from rag_studio.retrieval import (
+    _build_evidence,
+    _chat,
+    _normalize_citation_brackets,
+    hit_to_dict,
+    run_rag,
+)
 
 
 class AgentState(TypedDict, total=False):
@@ -151,7 +158,24 @@ def run_agent(
             max_tokens=2048,
         )
         steps.append({"tool": "synthesize", "model": model.model_id, "chars": len(result.text)})
-        return result.text.strip()
+        text = _normalize_citation_brackets(result.text.strip())
+        if "INSUFFICIENT_EVIDENCE" in text:
+            # Never surface the raw sentinel to users. Summary-style tasks get
+            # a deterministic extractive fallback over the retrieved passages;
+            # question-answering tasks get a plain-language abstention.
+            if task_type in {"summarize", "compare", "report"} and all_hits:
+                picked = []
+                for hit in all_hits[:3]:
+                    sentences = [
+                        s.strip() for s in split_sentences(hit.row.text) if len(s.strip()) > 30
+                    ]
+                    if sentences:
+                        picked.append(f"{sentences[0]} [{hit.row.chunk_id}]")
+                if picked:
+                    steps.append({"tool": "extractive_fallback", "chunks": len(picked)})
+                    return "Extractive summary of the retrieved passages:\n\n" + " ".join(picked)
+            return "The agent could not find sufficient evidence in the selected knowledge bases to complete this task confidently."
+        return text
 
     def contradiction_tool() -> dict:
         grounded_hits = [

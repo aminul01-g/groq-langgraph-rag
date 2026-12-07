@@ -26,7 +26,58 @@ function detailMessage(body: any, fallback: string): string {
   return fallback;
 }
 
-export async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {
+let refreshInFlight: Promise<boolean> | null = null;
+
+/**
+ * Exchange the httpOnly refresh-token cookie for a new access token.
+ * Rotation means concurrent callers must share one in-flight refresh.
+ */
+export function refreshAccessToken(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      // Two attempts: with multiple tabs open, another tab may rotate the
+      // refresh cookie between our attempts — the retry then uses the
+      // fresh cookie from the shared jar.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const resp = await fetch("/api/v1/auth/refresh", { method: "POST", credentials: "include" });
+          if (resp.ok) {
+            const body = await resp.json();
+            if (body.access_token) {
+              setToken(body.access_token);
+              return true;
+            }
+          }
+        } catch {
+          /* fall through to retry */
+        }
+        await new Promise((resolve) => setTimeout(resolve, 350));
+      }
+      return false;
+    })().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+const AUTH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/password-reset"];
+
+function handleDeadSession(tokenAtFailure?: string) {
+  // Refresh failed too: drop the dead access token and reload into the
+  // login screen (guarded so a reload loop cannot spin). If another tab has
+  // since stored a fresh token, never clear that one.
+  if (tokenAtFailure && getToken() && getToken() !== tokenAtFailure) return;
+  const marker = "rag_studio_dead_session_at";
+  const last = Number(sessionStorage.getItem(marker) || "0");
+  if (Date.now() - last > 10000) {
+    sessionStorage.setItem(marker, String(Date.now()));
+    setToken("");
+    window.location.reload();
+  }
+}
+
+export async function api<T = any>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
   if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -40,6 +91,14 @@ export async function api<T = any>(path: string, init: RequestInit = {}): Promis
     body = text;
   }
   if (!resp.ok) {
+    const isAuthPath = AUTH_PATHS.some((p) => path.includes(p));
+    if (resp.status === 401 && !retried && !isAuthPath && getToken()) {
+      // Access token expired (30 min): transparently refresh via cookie and retry once.
+      if (await refreshAccessToken()) {
+        return api<T>(path, init, true);
+      }
+      handleDeadSession(token);
+    }
     throw new ApiError(resp.status, detailMessage(body, `Request failed (${resp.status})`), body);
   }
   return body as T;
@@ -56,6 +115,7 @@ export function uploadFile<T = any>(
   path: string,
   file: File,
   onProgress?: (pct: number) => void,
+  retried = false,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -74,7 +134,15 @@ export function uploadFile<T = any>(
         body = xhr.responseText;
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(body);
-      else reject(new ApiError(xhr.status, detailMessage(body, `Upload failed (${xhr.status})`), body));
+      else if (xhr.status === 401 && !retried) {
+        void refreshAccessToken().then((ok) => {
+          if (ok) uploadFile<T>(path, file, onProgress, true).then(resolve, reject);
+          else {
+            handleDeadSession(token);
+            reject(new ApiError(401, "Session expired — please log in again", body));
+          }
+        });
+      } else reject(new ApiError(xhr.status, detailMessage(body, `Upload failed (${xhr.status})`), body));
     };
     xhr.onerror = () => reject(new ApiError(0, "Upload failed (network error)"));
     const form = new FormData();
@@ -90,7 +158,12 @@ export interface StreamHandlers {
 }
 
 /** POST a chat message and consume the SSE stream. Returns the final event. */
-export async function streamChat(path: string, payload: unknown, handlers: StreamHandlers): Promise<any> {
+export async function streamChat(
+  path: string,
+  payload: unknown,
+  handlers: StreamHandlers,
+  retried = false,
+): Promise<any> {
   const token = getToken();
   const resp = await fetch(path, {
     method: "POST",
@@ -101,6 +174,10 @@ export async function streamChat(path: string, payload: unknown, handlers: Strea
     },
     body: JSON.stringify(payload),
   });
+  if (resp.status === 401 && !retried && getToken()) {
+    if (await refreshAccessToken()) return streamChat(path, payload, handlers, true);
+    handleDeadSession(token);
+  }
   if (!resp.ok || !resp.body) {
     const text = await resp.text().catch(() => "");
     let body: any = null;

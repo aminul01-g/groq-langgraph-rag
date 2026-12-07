@@ -648,6 +648,17 @@ def _build_evidence(db, hits, cfg, query) -> tuple[str, list[InternalHit]]:
     return "\n\n".join(blocks), kept
 
 
+_CITATION_BRACKET_RE = re.compile(r"[【「]\s*([0-9a-fA-F]{8,32})\s*[】」]")
+
+
+def _normalize_citation_brackets(text: str) -> str:
+    """Normalise citation bracket variants some models emit (e.g. Groq's
+    ``openai/gpt-oss-*`` uses ``【chunkid】``) to the ``[chunkid]`` form the
+    grounded validator parses. Without this, a correct, well-cited answer
+    scores "no citation" and the pipeline abstains."""
+    return _CITATION_BRACKET_RE.sub(r"[\1]", text)
+
+
 def _generate_grounded(
     db, settings, *, workspace_id, model_id, query, evidence_text, hits, cfg, user_id
 ):
@@ -669,7 +680,7 @@ def _generate_grounded(
         max_tokens=cfg.get("max_tokens"),
     )
     elapsed = (time.perf_counter() - started) * 1000.0
-    raw_text = result.text or ""
+    raw_text = _normalize_citation_brackets(result.text or "")
     if "INSUFFICIENT_EVIDENCE" in raw_text and grounded_mode != "general":
         return {
             "text": "",
@@ -1177,7 +1188,7 @@ def stream_run_rag(
             if delta:
                 raw_parts.append(delta)
                 yield {"type": "token", "text": delta}
-        raw_text = "".join(raw_parts)
+        raw_text = _normalize_citation_brackets("".join(raw_parts))
     except Exception as exc:
         gen = _generate_grounded(
             db,

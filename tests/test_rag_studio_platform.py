@@ -7,6 +7,7 @@ import csv
 import io
 import time
 import zipfile
+from datetime import UTC
 
 import pytest
 from fastapi.testclient import TestClient
@@ -107,6 +108,32 @@ def test_register_login_and_me(platform):
         "/api/v1/auth/refresh", cookies={"refresh_token": good.json()["refresh_token"]}
     )
     assert refreshed.status_code == 200
+    # Multi-tab rotation grace: the just-rotated token still works briefly…
+    grace = other.post(
+        "/api/v1/auth/refresh", cookies={"refresh_token": good.json()["refresh_token"]}
+    )
+    assert grace.status_code == 200
+    # …but not once the revocation is older than the grace window.
+    from datetime import datetime, timedelta
+
+    from rag_studio.models import Session as AuthSession
+    from rag_studio.security import hash_token
+
+    db = _app.state.session_factory()
+    try:
+        old_session = (
+            db.query(AuthSession)
+            .filter(AuthSession.refresh_token_hash == hash_token(good.json()["refresh_token"]))
+            .one()
+        )
+        old_session.updated_at = datetime.now(UTC) - timedelta(minutes=10)
+        db.commit()
+    finally:
+        db.close()
+    stale = other.post(
+        "/api/v1/auth/refresh", cookies={"refresh_token": good.json()["refresh_token"]}
+    )
+    assert stale.status_code == 401
 
 
 def test_password_reset_flow(platform):
@@ -468,6 +495,20 @@ def test_url_ingestion_ssrf_guard(platform):
         json={"url": "file:///etc/passwd"},
     )
     assert resp2.status_code == 400
+
+
+def test_normalize_citation_brackets():
+    # Regression (found live with Groq gpt-oss): models may cite with
+    # CJK brackets 【id】; the grounded validator only parses [id], so a
+    # correct answer previously abstained with "no citation".
+    from rag_studio.retrieval import _normalize_citation_brackets
+
+    text = (
+        "Solid-state batteries improve safety【23fe33eb73a3e70c】. Plain [23fe33eb73a3e70c] stays."
+    )
+    normalized = _normalize_citation_brackets(text)
+    assert "【" not in normalized and "】" not in normalized
+    assert normalized.count("[23fe33eb73a3e70c]") == 2
 
 
 def test_usage_and_audit(platform):

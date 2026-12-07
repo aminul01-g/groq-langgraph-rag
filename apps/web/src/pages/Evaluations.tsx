@@ -47,7 +47,16 @@ export default function EvaluationsPage({ workspaceId, toast }: PageProps) {
         const first = await get<any>(`/api/v1/workspaces/${workspaceId}/evaluation-datasets/${ds[0].id}`);
         setSelectedDataset(first);
       }
-      if (exps.length && !selectedExperiment) {
+      if (selectedExperiment) {
+        // Refresh the detail too — otherwise the card stays "queued" forever
+        // even though the list (and backend) have moved on to completed.
+        try {
+          const fresh = await get<any>(`/api/v1/workspaces/${workspaceId}/evaluation-experiments/${selectedExperiment.id}`);
+          setSelectedExperiment(fresh);
+        } catch {
+          /* keep the last known detail on transient failures */
+        }
+      } else if (exps.length) {
         const first = await get<any>(`/api/v1/workspaces/${workspaceId}/evaluation-experiments/${exps[0].id}`);
         setSelectedExperiment(first);
       }

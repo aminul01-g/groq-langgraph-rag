@@ -237,7 +237,9 @@ def import_models(
             continue
         role = str(item.get("role") or ("embedding" if "embed" in mid.lower() else "chat"))
         if role not in {"chat", "embedding", "rerank", "vision"}:
-            role = "chat"
+            # e.g. discovered ASR/TTS/guard models ("audio") have no usable
+            # role in this platform — skip instead of mis-registering as chat.
+            continue
         existing = (
             db.query(AIModel)
             .filter(

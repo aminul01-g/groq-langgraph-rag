@@ -318,7 +318,11 @@ export default function ChatPage({ workspaceId, toast }: PageProps) {
                   {msg.role === "assistant" ? <Markdown text={msg.content} /> : <p style={{ margin: 0 }}>{msg.content}</p>}
                   {msg.role === "assistant" && (
                     <div className="msg-meta">
-                      {msg.citations?.length ? <Badge tone="success">{msg.citations.filter((c: any) => c.supported).length}/{msg.citations.length} citations supported</Badge> : <Badge>no citations</Badge>}
+                      {msg.citations?.length ? (
+                        <Badge tone={msg.citations.every((c: any) => c.supported) ? "success" : msg.citations.some((c: any) => c.supported) ? "warning" : "danger"}>
+                          {msg.citations.filter((c: any) => c.supported).length}/{msg.citations.length} citations supported
+                        </Badge>
+                      ) : <Badge>no citations</Badge>}
                       <button className="btn btn-sm btn-ghost" onClick={() => showSourcesFor(msg)}>View sources</button>
                       {msg.id === lastAssistant?.id && (
                         <button className="btn btn-sm btn-ghost" onClick={() => regenerate(msg)} disabled={sending}><RefreshCw size={13} /> Regenerate</button>

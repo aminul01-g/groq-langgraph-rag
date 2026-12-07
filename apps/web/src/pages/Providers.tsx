@@ -110,8 +110,8 @@ export default function ProvidersPage({ workspaceId, toast }: PageProps) {
     const rows = (discovered[provider.id] || []).filter((r) => ids.includes(r.id));
     if (!rows.length) return;
     try {
-      await post(`/api/v1/workspaces/${workspaceId}/providers/${provider.id}/import-models`, { models: rows });
-      toast(`Imported ${rows.length} model(s)`);
+      const created = await post<any[]>(`/api/v1/workspaces/${workspaceId}/providers/${provider.id}/import-models`, { models: rows });
+      toast(`Imported ${created.length} model(s)`);
       await load();
     } catch (err: any) {
       toast(err?.message || "Import failed", "error");

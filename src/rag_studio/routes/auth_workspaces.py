@@ -130,12 +130,15 @@ def refresh(
         .filter(AuthSession.refresh_token_hash == hash_token(token))
         .one_or_none()
     )
-    if (
-        stored is None
-        or stored.revoked
-        or stored.expires_at.replace(tzinfo=None) < utcnow().replace(tzinfo=None)
-    ):
+    if stored is None or stored.expires_at.replace(tzinfo=None) < utcnow().replace(tzinfo=None):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "refresh token expired or revoked")
+    if stored.revoked:
+        # Multi-tab rotation race: another tab may have just rotated this
+        # token (revoking it) moments ago. Accept the just-rotated token for
+        # a short grace window instead of bouncing that tab to login.
+        revoked_at = stored.updated_at.replace(tzinfo=None) if stored.updated_at else None
+        if revoked_at is None or (utcnow().replace(tzinfo=None) - revoked_at).total_seconds() > 60:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "refresh token expired or revoked")
     user = db.get(User, stored.user_id)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "user not found")

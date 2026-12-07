@@ -280,10 +280,13 @@ class OpenAICompatibleAdapter(BaseAdapter):
     type_id = "openai_compatible"
 
     def capabilities(self) -> dict:
+        # Groq (OpenAI-compatible shape, different catalogue) offers chat and
+        # models but no embeddings endpoint — advertising embeddings would
+        # send users into guaranteed 404s.
         return {
             "chat": True,
             "streaming": True,
-            "embeddings": True,
+            "embeddings": self.cfg.type != "groq",
             "models": True,
             "rerank": False,
             "vision": False,
@@ -400,7 +403,18 @@ class OpenAICompatibleAdapter(BaseAdapter):
         out = []
         for item in body.get("data", []):
             mid = item.get("id", "")
-            out.append({"id": mid, "role": "embedding" if "embed" in mid.lower() else "chat"})
+            low = mid.lower()
+            if "embed" in low:
+                role = "embedding"
+            elif any(
+                token in low for token in ("whisper", "orpheus", "tts", "prompt-guard", "guard")
+            ):
+                # ASR/TTS/guard models are not chat models — labelling them
+                # "chat" would let users register unusable chat models.
+                role = "audio"
+            else:
+                role = "chat"
+            out.append({"id": mid, "role": role})
         return out
 
 
