@@ -1,11 +1,12 @@
 # rag_agent_app/backend/main.py
 
 import os
+import hmac
 import time
 from typing import List, Dict, Any
 import tempfile
 
-from fastapi import FastAPI, HTTPException, status, UploadFile, File
+from fastapi import Depends, FastAPI, Header, HTTPException, status, UploadFile, File
 from pydantic import BaseModel, Field
 from langchain_core.messages import HumanMessage, AIMessage
 from langgraph.checkpoint.memory import MemorySaver
@@ -30,6 +31,28 @@ app = FastAPI(
 
 # In-memory session manager for LangGraph checkpoints (for demonstration)
 memory = MemorySaver()
+
+LEGACY_API_KEY = os.environ.get("LEGACY_API_KEY", "").strip()
+MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
+
+
+def require_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
+    """Protect destructive and paid endpoints.
+
+    Fails closed: if no key is configured on the server, the endpoint refuses
+    to run rather than being silently open. The Streamlit frontend sends the
+    same key from its environment.
+    """
+    if not LEGACY_API_KEY:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="LEGACY_API_KEY is not configured on this server",
+        )
+    if not x_api_key or not hmac.compare_digest(x_api_key, LEGACY_API_KEY):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing X-API-Key header",
+        )
 
 # --- Pydantic Models for API ---
 class TraceEvent(BaseModel):
@@ -73,7 +96,7 @@ async def get_stats():
 
 # --- Clear Knowledge Base Endpoint ---
 @app.delete("/clear-knowledge-base/")
-async def clear_knowledge_base():
+async def clear_knowledge_base(_auth: None = Depends(require_api_key)):
     """
     Clear all documents from the knowledge base.
     Useful for starting fresh or removing stale data.
@@ -90,7 +113,7 @@ async def clear_knowledge_base():
 
 # --- Document Upload Endpoint ---
 @app.post("/upload-document/", response_model=DocumentUploadResponse, status_code=status.HTTP_200_OK)
-async def upload_document(file: UploadFile = File(...)):
+async def upload_document(file: UploadFile = File(...), _auth: None = Depends(require_api_key)):
     """
     Uploads a PDF document, extracts text, and adds it to the RAG knowledge base.
     """
@@ -100,8 +123,13 @@ async def upload_document(file: UploadFile = File(...)):
             detail="Only PDF files are supported."
         )
 
+    file_content = await file.read()
+    if len(file_content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"PDF is too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MiB)."
+        )
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
-        file_content = await file.read()
         tmp_file.write(file_content)
         temp_file_path = tmp_file.name
     
@@ -138,7 +166,7 @@ async def upload_document(file: UploadFile = File(...)):
 
 # --- Chat Endpoint ---
 @app.post("/chat/", response_model=AgentResponse)
-async def chat_with_agent(request: QueryRequest):
+async def chat_with_agent(request: QueryRequest, _auth: None = Depends(require_api_key)):
     trace_events_for_frontend: List[TraceEvent] = []
     
     try:
@@ -189,7 +217,13 @@ async def chat_with_agent(request: QueryRequest):
             elif current_node_name == "rag_lookup":
                 rag_content_summary = node_output_state.get("rag", "")[:200] + "..."
                 
-                rag_sufficient = node_output_state.get("route") == "answer" 
+                # Prefer the judge's real verdict; fall back to the route for
+                # older traces where it was not recorded.
+                judge_verdict = node_output_state.get("judge_sufficient")
+                rag_sufficient = (
+                    judge_verdict if judge_verdict is not None
+                    else node_output_state.get("route") == "answer"
+                )
                 
                 if rag_sufficient:
                     event_description = f"RAG Lookup performed. Content found and deemed sufficient. Proceeding to answer."

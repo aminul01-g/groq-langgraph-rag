@@ -1,6 +1,14 @@
 import streamlit as st
 import requests
 import json
+import html
+import os
+import uuid
+
+# Shared secret for the backend's destructive/paid endpoints. The backend
+# refuses those calls when no key is configured (see backend/main.py).
+LEGACY_API_KEY = os.environ.get("LEGACY_API_KEY", "").strip()
+API_HEADERS = {"X-API-Key": LEGACY_API_KEY} if LEGACY_API_KEY else {}
 from typing import Optional
 import time
 from datetime import datetime
@@ -181,11 +189,11 @@ API_BASE_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
 # Session state initialization
 if "messages" not in st.session_state:
-    st.session_state.session_id = f"session_{int(time.time())}"
+    st.session_state.session_id = f"session_{uuid.uuid4().hex}"
     st.session_state.messages = load_chat_history(st.session_state.session_id)
     
 if "session_id" not in st.session_state:
-    st.session_state.session_id = f"session_{int(time.time())}"
+    st.session_state.session_id = f"session_{uuid.uuid4().hex}"
     
 if "uploaded_documents" not in st.session_state:
     st.session_state.uploaded_documents = load_documents()
@@ -203,7 +211,7 @@ with st.sidebar:
     
     # New chat button
     if st.button("➕ New Chat", use_container_width=True, key="new_chat"):
-        st.session_state.session_id = f"session_{int(time.time())}"
+        st.session_state.session_id = f"session_{uuid.uuid4().hex}"
         st.session_state.messages = []
         st.session_state.user_input = ""
         st.rerun()
@@ -288,6 +296,7 @@ with st.sidebar:
             try:
                 response = requests.delete(
                     f"{api_url}/clear-knowledge-base/",
+                    headers=API_HEADERS,
                     timeout=30
                 )
                 if response.status_code == 200:
@@ -319,16 +328,19 @@ if st.session_state.current_page == "chat":
         else:
             # Display chat history
             for message in st.session_state.messages:
+                # Escape model/user text before interpolating into HTML:
+                # content is untrusted and this block renders raw HTML.
+                safe_content = html.escape(message["content"]).replace("\n", "<br>")
                 if message["role"] == "user":
                     st.markdown(f"""
                     <div class="user-message">
-                        <div class="user-bubble">{message['content']}</div>
+                        <div class="user-bubble">{safe_content}</div>
                     </div>
                     """, unsafe_allow_html=True)
                 else:
                     st.markdown(f"""
                     <div class="assistant-message">
-                        <div class="assistant-bubble">{message['content']}</div>
+                        <div class="assistant-bubble">{safe_content}</div>
                     </div>
                     """, unsafe_allow_html=True)
         
@@ -357,6 +369,7 @@ if st.session_state.current_page == "chat":
                 try:
                     response = requests.post(
                         f"{api_url}/chat/",
+                        headers=API_HEADERS,
                         json={
                             "session_id": st.session_state.session_id,
                             "query": user_input,
@@ -416,6 +429,7 @@ elif st.session_state.current_page == "upload":
                 
                 response = requests.post(
                     f"{api_url}/upload-document/",
+                    headers=API_HEADERS,
                     files=files,
                     timeout=120
                 )

@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import time
 import uuid
 from collections import defaultdict, deque
@@ -118,9 +119,14 @@ class MetricsRegistry:
 
 @dataclass
 class RateLimiter:
-    """Sliding-window limiter: at most ``limit`` requests per 60s per key."""
+    """Sliding-window limiter: at most ``limit`` requests per 60s per key.
+
+    Idle keys are evicted so a long-running process cannot grow without bound
+    from many distinct client addresses.
+    """
 
     limit_per_minute: int = 60
+    max_tracked_keys: int = 4096
     _hits: dict[str, deque[float]] = field(default_factory=lambda: defaultdict(deque))
 
     def allow(self, key: str, *, now: float | None = None) -> bool:
@@ -132,7 +138,18 @@ class RateLimiter:
         if len(window) >= self.limit_per_minute:
             return False
         window.append(moment)
+        if len(self._hits) > self.max_tracked_keys:
+            self._evict_idle(cutoff)
         return True
+
+    def _evict_idle(self, cutoff: float) -> None:
+        """Drop keys whose window is empty or entirely expired."""
+        stale = [
+            key for key, window in self._hits.items()
+            if not window or window[-1] <= cutoff
+        ]
+        for key in stale:
+            del self._hits[key]
 
 
 class AskRequest(BaseModel):
@@ -323,6 +340,14 @@ def create_app(
     return app
 
 
+def _cors_origins_from_env() -> tuple[str, ...]:
+    """Read GROUNDED_CORS_ORIGINS (comma-separated); '*' when unset."""
+    raw = os.environ.get("GROUNDED_CORS_ORIGINS", "").strip()
+    if not raw:
+        return ("*",)
+    return tuple(origin.strip() for origin in raw.split(",") if origin.strip())
+
+
 def main() -> None:
     import argparse
     import os
@@ -355,6 +380,7 @@ def main() -> None:
         chunk_count=count,
         rate_limit_per_minute=args.rate_limit_per_minute,
         timeout_s=args.timeout_s,
+        cors_origins=_cors_origins_from_env(),
     )
     import uvicorn
 
