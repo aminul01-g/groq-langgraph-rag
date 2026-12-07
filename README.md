@@ -483,6 +483,21 @@ For issues, questions, or suggestions:
 - [ ] Export conversation as PDF
 - [ ] Integration with more LLM providers
 
+## 🔎 Evidence mapping (innovation mission)
+
+The grounded core now has a deterministic **evidence map**: retrieved passages are
+decomposed into sentence-level claims (with exact source offsets), compared pairwise,
+and labelled as supporting, contradicting or related. Conflicting claims are grouped
+into clusters so disagreement is shown instead of averaged away.
+
+- Library: `src/grounded/evidence.py` (`build_evidence_map`)
+- CLI: `grounded evidence "your question" --corpus eval/corpus [--json]`
+- API: `POST /evidence` on `grounded-serve`
+- Full design, market research and evaluation: [`docs/innovation/`](docs/innovation/)
+
+The map is rule-based and reproducible; it is a disagreement *candidate generator*, not
+an entailment engine (see the evaluation report for measured limits).
+
 ---
 
 **Made with ❤️ for intelligent document Q&A**

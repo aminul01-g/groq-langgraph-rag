@@ -56,6 +56,15 @@ def _build_parser() -> argparse.ArgumentParser:
         help="template is the offline extractive baseline; openai-compatible needs an endpoint",
     )
     ask.add_argument("--top-k", type=int, default=5)
+
+    evidence = subparsers.add_parser(
+        "evidence", help="map claims and disagreements across a corpus"
+    )
+    evidence.add_argument("question")
+    evidence.add_argument("--corpus", type=Path, default=Path("eval/corpus"))
+    evidence.add_argument("--embedder", choices=["fastembed", "hashing"], default="fastembed")
+    evidence.add_argument("--top-k", type=int, default=8)
+    evidence.add_argument("--json", action="store_true", help="emit the full map as JSON")
     return parser
 
 
@@ -77,7 +86,56 @@ def main(argv: list[str] | None = None) -> int:
         return _run_squad_benchmark(args)
     if args.command == "ask":
         return _run_ask(args)
+    if args.command == "evidence":
+        return _run_evidence(args)
     return 1
+
+
+def _run_evidence(args: argparse.Namespace) -> int:
+    import json
+
+    from grounded.bm25 import BM25Index
+    from grounded.chunking import chunk_document
+    from grounded.embeddings import FastEmbedEmbedder, HashingEmbedder
+    from grounded.evidence import build_evidence_map
+    from grounded.index import DenseIndex
+    from grounded.pipeline import HybridSearcher
+
+    embedder = HashingEmbedder() if args.embedder == "hashing" else FastEmbedEmbedder()
+    chunks = []
+    for path in sorted(args.corpus.rglob("*")):
+        if path.is_file() and path.suffix.lower() in {".md", ".txt"}:
+            chunks.extend(chunk_document(path.stem, path.read_text(encoding="utf-8")))
+    if not chunks:
+        print(f"No documents found under {args.corpus}", file=sys.stderr)
+        return 2
+    searcher = HybridSearcher(
+        bm25=BM25Index(chunks), dense=DenseIndex.build(chunks, embedder), embedder=embedder
+    )
+    hits = searcher.search(args.question, k=args.top_k)
+    evidence_map = build_evidence_map(args.question, hits)
+    if args.json:
+        print(json.dumps(evidence_map.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    stats = evidence_map.stats()
+    print(f"query: {evidence_map.query}")
+    print(
+        f"claims={stats['claims']} supports={stats['supports']} "
+        f"contradictions={stats['contradictions']} related={stats['related']} "
+        f"clusters={stats['clusters']} conflicting_clusters={stats['conflictingClusters']}"
+    )
+    for index, cluster in enumerate(evidence_map.clusters, start=1):
+        flag = "  [CONFLICT]" if cluster.has_conflict else ""
+        print(f"\nCluster {index}: {cluster.label}{flag}")
+        for claim_index in cluster.claim_indices:
+            claim = evidence_map.claims[claim_index]
+            print(f"  - ({claim.doc_id}) {claim.text[:160]}")
+        for link in cluster.links:
+            if link.relation == "contradicts":
+                print(f"    ! claims {link.left} vs {link.right}: {'; '.join(link.reasons)}")
+    if evidence_map.truncated:
+        print("\n(note: claim limit reached; increase max_claims in the library API)")
+    return 0
 
 
 def _run_ask(args: argparse.Namespace) -> int:

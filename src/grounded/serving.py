@@ -36,6 +36,7 @@ from pydantic import BaseModel, Field
 from grounded.chunking import chunk_document
 from grounded.demo_page import DEMO_HTML
 from grounded.embeddings import Embedder
+from grounded.evidence import build_evidence_map
 from grounded.generation import Generator, OpenAICompatibleGenerator, TemplateGenerator
 from grounded.pipeline import GroundedPipeline, build_searcher
 
@@ -144,10 +145,7 @@ class RateLimiter:
 
     def _evict_idle(self, cutoff: float) -> None:
         """Drop keys whose window is empty or entirely expired."""
-        stale = [
-            key for key, window in self._hits.items()
-            if not window or window[-1] <= cutoff
-        ]
+        stale = [key for key, window in self._hits.items() if not window or window[-1] <= cutoff]
         for key in stale:
             del self._hits[key]
 
@@ -179,6 +177,47 @@ class AskResponse(BaseModel):
     citations: list[CitationOut]
     hits: list[HitOut]
     timings_ms: dict[str, float]
+
+
+class EvidenceRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    top_k: int = Field(default=8, ge=1, le=20)
+
+
+class EvidenceClaimOut(BaseModel):
+    text: str
+    docId: str
+    chunkId: str
+    start: int
+    end: int
+    polarity: int
+    numbers: list[float]
+
+
+class EvidenceLinkOut(BaseModel):
+    left: int
+    right: int
+    relation: str
+    overlap: float
+    reasons: list[str]
+
+
+class EvidenceClusterOut(BaseModel):
+    label: str
+    claims: list[int]
+    hasConflict: bool
+    links: list[EvidenceLinkOut]
+    stanceCounts: dict[str, int]
+
+
+class EvidenceResponse(BaseModel):
+    request_id: str
+    query: str
+    claims: list[EvidenceClaimOut]
+    links: list[EvidenceLinkOut]
+    clusters: list[EvidenceClusterOut]
+    stats: dict[str, int]
+    truncated: bool
 
 
 def build_pipeline(
@@ -335,6 +374,44 @@ def create_app(
                 for h in trace.hits
             ],
             timings_ms=trace.timings_ms,
+        )
+
+    @app.post("/evidence", response_model=EvidenceResponse)
+    async def evidence(payload: EvidenceRequest, request: Request) -> Any:
+        """Claim-level evidence map for a question (deterministic, no generation)."""
+        request_id: str = getattr(request.state, "request_id", uuid.uuid4().hex[:16])
+        client = request.client.host if request.client else "unknown"
+        if not limiter.allow(client):
+            return JSONResponse(
+                status_code=429,
+                content={"error": "rate_limited", "request_id": request_id},
+                headers={"Retry-After": "60"},
+            )
+        if not ready:
+            return JSONResponse(
+                status_code=503,
+                content={"error": "not_ready", "request_id": request_id},
+            )
+        try:
+            hits = await asyncio.wait_for(
+                asyncio.to_thread(pipeline.retrieve, payload.question, payload.top_k),
+                timeout=timeout_s,
+            )
+        except TimeoutError:
+            return JSONResponse(
+                status_code=504,
+                content={"error": "timeout", "request_id": request_id},
+            )
+        evidence_map = build_evidence_map(payload.question, hits)
+        payload_dict = evidence_map.to_dict()
+        return EvidenceResponse(
+            request_id=request_id,
+            query=payload_dict["query"],
+            claims=payload_dict["claims"],
+            links=payload_dict["links"],
+            clusters=payload_dict["clusters"],
+            stats=payload_dict["stats"],
+            truncated=payload_dict["truncated"],
         )
 
     return app
