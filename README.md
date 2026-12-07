@@ -43,6 +43,12 @@ docker compose -f docker-compose.platform.yml down
 |---|---|
 | ![Knowledge graph](docs/screenshots/knowledge-graph.png) | ![Knowledge Intelligence](docs/screenshots/knowledge-intelligence.png) |
 
+### Paper
+
+📄 [paper/rag-studio.pdf](paper/rag-studio.pdf) — *RAG Studio: A Provider-Agnostic,
+Evidence-Grounded Knowledge Intelligence Platform with Measured Retrieval* (Dec 2026).
+Source: [paper/rag-studio.tex](paper/rag-studio.tex) · build notes: [paper/README.md](paper/README.md)
+
 ### RAG Studio documentation
 
 - Assessment & reuse map: [docs/PROJECT_ASSESSMENT.md](docs/PROJECT_ASSESSMENT.md)
@@ -120,10 +126,10 @@ after idle may take ~30–60s to wake). Technical case study:
 
 ## Evaluation
 
-No real-system metrics exist yet. A labelled evaluation set and harness are in place — see [EVALUATION.md](EVALUATION.md) for the full protocol, exact metric definitions, and what was actually run:
+No real-system metrics exist yet. A labelled evaluation set and harness are in place — see [docs/legacy/evaluation-harness.md](docs/legacy/evaluation-harness.md) for the full protocol, exact metric definitions, and what was actually run:
 
-- **Dataset:** 55 hand-written questions grounded in the repo's own `ARCHITECTURE.md` (`eval/labelled_dataset.jsonl`): 40 answerable, 15 unanswerable (facts deliberately absent from the corpus, to test refusal behaviour).
-- **What was run:** only the harness self-test (mock answers) and a dry run against a stopped backend. The self-test numbers in `eval_results_selftest.json` (token F1 0.2392, context overlap 0.6742) describe the mock, not this system — do not quote them as performance.
+- **Dataset:** 55 hand-written questions grounded in the repo's own legacy architecture doc (`docs/legacy/streamlit-architecture.md`, corpus copy in `eval/corpus/architecture.md`; `eval/labelled_dataset.jsonl`): 40 answerable, 15 unanswerable (facts deliberately absent from the corpus, to test refusal behaviour).
+- **What was run:** only the harness self-test (mock answers) and a dry run against a stopped backend. The self-test numbers in `eval/eval_results_selftest.json` (token F1 0.2392, context overlap 0.6742) describe the mock, not this system — do not quote them as performance.
 - **What is still missing:** a real run, which needs Groq, Pinecone, and Tavily credentials and a running backend. Commands are in EVALUATION.md: clear the index (`DELETE /clear-knowledge-base/`), upload `eval/corpus/architecture.pdf`, then `python eval/evaluate_rag.py --base-url http://127.0.0.1:8000 --dataset eval/labelled_dataset.jsonl --out eval_results.json`.
 - **Known limit:** chunk-level precision@k/recall@k cannot be measured from the current trace — it exposes only a 200-character retrieved-content summary per retrieval node, with no chunk IDs or scores.
 
@@ -479,7 +485,7 @@ docker-compose up -d --build
 
 ## 📊 Performance
 
-No latency or throughput figures have been measured for this system. The figures previously listed here (~100 ms retrieval, ~200 ms embedding generation, 1–3 s LLM inference, 2–10 s end-to-end) were unmeasured estimates from the documentation, not results, and have been removed. The evaluation harness records per-request latency when a real run is made — see [EVALUATION.md](EVALUATION.md).
+No latency or throughput figures have been measured for this system. The figures previously listed here (~100 ms retrieval, ~200 ms embedding generation, 1–3 s LLM inference, 2–10 s end-to-end) were unmeasured estimates from the documentation, not results, and have been removed. The evaluation harness records per-request latency when a real run is made — see [docs/legacy/evaluation-harness.md](docs/legacy/evaluation-harness.md).
 
 ## 🔐 Security Considerations
 
