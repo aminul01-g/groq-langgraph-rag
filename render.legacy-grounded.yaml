@@ -1,0 +1,14 @@
+# Preserved copy of the legacy Grounded RAG demo blueprint.
+# The flagship/grounded-rag-v1 branch carries its own render.yaml; this file
+# is kept on this branch for reference only (Render reads render.yaml).
+services:
+  - type: web
+    name: grounded-rag-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: GROUNDED_CORPUS
+        value: /app/demo-corpus

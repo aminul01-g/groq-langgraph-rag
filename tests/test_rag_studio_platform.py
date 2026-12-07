@@ -763,6 +763,31 @@ def test_insights_contradictions_topics_timeline_and_gaps(platform):
     assert gbody["never_retrieved"]["of_chunks"] >= 1
 
 
+def test_single_container_static_serving(tmp_path):
+    """Free-tier single-container mode: API serves the built SPA itself."""
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    (static_dir / "index.html").write_text("<html><body>spa-index</body></html>")
+    (static_dir / "asset.txt").write_text("asset-body")
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'studio.db'}",
+        data_dir=tmp_path / "data",
+        jwt_secret="test-secret",
+        encryption_key_b64=base64.b64encode(b"\x01" * 32).decode(),
+        rate_limit_per_minute=10000,
+        static_dir=static_dir,
+    )
+    client = TestClient(create_app(settings))
+    root = client.get("/")
+    assert root.status_code == 200
+    assert "spa-index" in root.text
+    asset = client.get("/asset.txt")
+    assert asset.status_code == 200 and asset.text == "asset-body"
+    # API routes still take precedence over the static mount.
+    assert client.get("/healthz").json() == {"status": "ok"}
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
 def test_insights_research_brief_and_tenant_isolation(platform):
     client, _s, app = platform
     _register(client)

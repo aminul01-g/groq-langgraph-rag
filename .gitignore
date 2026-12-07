@@ -87,6 +87,7 @@ Dockerfile
 Dockerfile.*
 !Dockerfile.platform
 !Dockerfile.web
+!Dockerfile.free
 
 # Misc
 .cache/

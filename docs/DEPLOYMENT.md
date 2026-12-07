@@ -44,6 +44,65 @@ api service, host port 8080). Optional Qdrant: add `--profile qdrant`
 The legacy stack remains available separately via the original
 `docker-compose.yml` (Streamlit + Groq/Pinecone backend, needs its own keys).
 
+## Option C: cost-free hosting
+
+### C1. Render free tier (one-click blueprint, demo-grade)
+
+`render.yaml` deploys a single Docker web service (`Dockerfile.free`):
+the API serves the built SPA itself (`RAG_STUDIO_STATIC_DIR`), SQLite +
+`local_exact` vectors, ingestion jobs in-process — no worker/Postgres
+needed. One click (branch must match `branch:` in `render.yaml`):
+
+```
+https://render.com/deploy?repo=https://github.com/aminul01-g/groq-langgraph-rag&branch=mission/transformation
+```
+
+At the prompt, set **APP_ENCRYPTION_KEY** (generate with
+`python -c "from rag_studio.config import generate_encryption_key; print(generate_encryption_key())"`;
+Render auto-generates `JWT_SECRET`). After merging
+`mission/transformation` into `main`, delete the `branch:` line in
+`render.yaml` so deploys track `main`.
+
+Free-tier realities — read before relying on it:
+
+- The service **spins down when idle** (first hit after idle is slow) and
+  has a monthly free-hours budget.
+- The filesystem is **ephemeral**: SQLite data and uploads reset on
+  restart/redeploy. Perfect for a public demo; not for data you care about.
+- Memory is small (512 MB class): the image omits `faiss-cpu`, `psycopg`,
+  `fastembed`, and `langgraph`; those features degrade gracefully
+  (explicit errors / deterministic fallbacks). Mock provider is seeded per
+  workspace, so the full flow works with zero keys; add your own provider
+  keys in the UI for real answers.
+- The combined serving mode was smoke-tested locally (production env,
+  fresh DB: SPA index, `/healthz`, register → workspace → KB → ask) and is
+  covered by `test_single_container_static_serving`; the Docker image
+  build itself was not run in the dev environment (no daemon there).
+
+### C2. Oracle Cloud Always Free (persistent, genuinely free VM)
+
+Create an Always Free ARM instance (Ampere A1, up to 4 OCPU / 24 GB RAM),
+open ports 8080/8000 in its security list + `ufw`, then run Option B
+verbatim:
+
+```bash
+git clone https://github.com/aminul01-g/groq-langgraph-rag
+git checkout mission/transformation   # until merged to main
+JWT_SECRET=... APP_ENCRYPTION_KEY=... \
+  docker compose -f docker-compose.platform.yml up -d --build
+```
+
+This is the recommended zero-cost \emph{persistent} deployment: full
+Postgres+pgvector stack, data survives restarts, only your own electricity
+of attention is spent. Put it behind your domain with any reverse proxy +
+TLS when ready.
+
+### C3. Hugging Face Spaces (free CPU, Docker space)
+
+Viable with the same `Dockerfile.free` as a Docker Space (single container;
+set `APP_PORT`/Space port 7860 via the `PORT` env the image already
+honours). Same ephemeral-filesystem caveat as C1.
+
 ## Migrations
 
 ```bash
@@ -69,6 +128,7 @@ See `.env.example` (platform section). Production essentials:
 | `CORS_ORIGINS` | Exact UI origins (the compose default includes localhost:8080/5173 — tighten for real domains) |
 | `ALLOW_PRIVATE_URLS` | Keep `false` (SSRF guard for URL ingestion) |
 | `RAG_STUDIO_DATA_DIR` | Persistent volume (uploads); back up with the DB |
+| `RAG_STUDIO_STATIC_DIR` | Single-container mode only: built SPA directory (`/app/static` in `Dockerfile.free`); API then serves UI + `/api` same-origin |
 
 ## Production checklist
 

@@ -132,6 +132,14 @@ def create_app(settings: Settings | None = None, *, create_tables: bool = True) 
 
     @app.get("/", include_in_schema=False)
     def root():
+        # Single-container deployments (e.g. free-tier hosts) serve the built
+        # SPA from the API process itself; see RAG_STUDIO_STATIC_DIR.
+        if settings.static_dir is not None:
+            index = settings.static_dir / "index.html"
+            if index.is_file():
+                from fastapi.responses import FileResponse
+
+                return FileResponse(index)
         return {"name": "RAG Studio API", "version": "0.1.0", "docs": "/docs", "health": "/healthz"}
 
     @app.get("/healthz")
@@ -171,6 +179,14 @@ def create_app(settings: Settings | None = None, *, create_tables: bool = True) 
             "# TYPE rag_studio_tokens_total counter\n"
             f"rag_studio_tokens_total {int(tokens)}\n"
         )
+
+    # Mounted last: API routes above take precedence; unknown paths fall back
+    # to the SPA index (html=True), which is the desired behaviour for the
+    # state-routed single-page frontend in single-container deployments.
+    if settings.static_dir is not None and settings.static_dir.is_dir():
+        from fastapi.staticfiles import StaticFiles
+
+        app.mount("/", StaticFiles(directory=str(settings.static_dir), html=True), name="static")
 
     return app
 

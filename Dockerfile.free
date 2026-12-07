@@ -1,0 +1,49 @@
+# RAG Studio — single-container image for cost-free hosting (Render free tier).
+# Builds the SPA, then serves API + frontend from one process (SQLite +
+# local_exact vectors; ingestion jobs run in-process via the API).
+# Build: docker build -f Dockerfile.free -t rag-studio-free .
+# Run:   docker run -p 8000:8000 -e JWT_SECRET=... \
+#          -e APP_ENCRYPTION_KEY=... rag-studio-free
+# Deliberately lean for small-memory free tiers: no faiss-cpu / psycopg /
+# fastembed / langgraph (those providers/features degrade with clear errors
+# or deterministic fallbacks; see docs/DEPLOYMENT.md "cost-free hosting").
+
+FROM node:20-slim AS web
+WORKDIR /web
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY apps/web ./
+RUN npm run build
+
+FROM python:3.12-slim AS runtime
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app/src \
+    RAG_STUDIO_STATIC_DIR=/app/static
+
+WORKDIR /app
+RUN pip install --no-cache-dir \
+      "numpy>=1.26" \
+      "fastapi>=0.115" \
+      "uvicorn[standard]>=0.30" \
+      "pydantic>=2.8" \
+      "httpx>=0.27" \
+      "sqlalchemy>=2.0" \
+      "alembic>=1.13" \
+      "python-multipart>=0.0.9" \
+      "pypdf>=5.0" \
+      "python-docx>=1.1" \
+      "beautifulsoup4>=4.12" \
+      "cryptography>=43" \
+      "argon2-cffi>=23"
+
+COPY src ./src
+COPY --from=web /web/dist ./static
+RUN mkdir -p /app/data/rag_studio
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD-SHELL python -c "import os,urllib.request;urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('PORT','8000')}/healthz\",timeout=3)"
+
+CMD ["sh", "-c", "uvicorn rag_studio.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

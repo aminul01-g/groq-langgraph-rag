@@ -54,6 +54,13 @@ class Settings:
         default_factory=lambda: int(os.environ.get("RATE_LIMIT_PER_MINUTE", "300"))
     )
     environment: str = field(default_factory=lambda: os.environ.get("APP_ENV", "development"))
+    static_dir: Path | None = field(
+        default_factory=lambda: (
+            Path(os.environ["RAG_STUDIO_STATIC_DIR"])
+            if os.environ.get("RAG_STUDIO_STATIC_DIR")
+            else None
+        )
+    )
 
     @property
     def is_production(self) -> bool:

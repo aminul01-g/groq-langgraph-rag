@@ -1,14 +1,31 @@
-# Render Blueprint — Grounded RAG demo service.
-# Apply: render.com -> New -> Blueprint -> connect this repo (branch flagship/grounded-rag-v1).
-# Or manually: New Web Service -> Docker -> Dockerfile at repo root, health check /healthz.
+# Render Blueprint — RAG Studio on the free tier (single Docker web service).
+# One-click: https://render.com/deploy?repo=https://github.com/aminul01-g/groq-langgraph-rag&branch=mission/transformation
+# After merging mission/transformation into main, delete the `branch:` line
+# (or update it) so deploys track main. The legacy grounded-demo blueprint
+# this file replaced is preserved as render.legacy-grounded.yaml (and on
+# branch flagship/grounded-rag-v1).
+#
+# Free-tier realities (see docs/DEPLOYMENT.md): the service spins down when
+# idle (slow first hit), and its filesystem is ephemeral — SQLite data resets
+# on restart/redeploy. Fine for a public demo; use the Docker Compose stack
+# (Option B) or Oracle Always Free for persistent data.
 services:
   - type: web
-    name: grounded-rag-demo
+    name: rag-studio
     runtime: docker
-    dockerfilePath: ./Dockerfile
+    branch: mission/transformation
+    dockerfilePath: ./Dockerfile.free
     dockerContext: .
     plan: free
     healthCheckPath: /healthz
     envVars:
-      - key: GROUNDED_CORPUS
-        value: /app/demo-corpus
+      - key: APP_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ENCRYPTION_KEY
+        sync: false
+      - key: DATABASE_URL
+        value: sqlite:///./data/rag_studio.db
+      - key: RAG_STUDIO_DATA_DIR
+        value: /app/data/rag_studio
