@@ -1,0 +1,17 @@
+.venv
+venv
+apps/web/node_modules
+apps/web/dist
+.git
+.pytest_cache
+.ruff_cache
+.mypy_cache
+__pycache__
+*.pyc
+data
+mlruns
+benchmarks/datasets
+.coverage
+htmlcov
+.env
+.env.local

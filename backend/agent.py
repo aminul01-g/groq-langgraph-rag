@@ -236,6 +236,10 @@ def rag_node(state: AgentState) -> AgentState:
         **state,
         "rag" : chunks,
         "route": next_route,
+        # The judge's actual verdict, so the trace does not mislabel an
+        # insufficient RAG result as "Sufficient" when web search is disabled
+        # (route falls back to "answer" in that case).
+        "judge_sufficient": verdict.sufficient,
         "web_search_enabled": web_search_enabled
     }    
 

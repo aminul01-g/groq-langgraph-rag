@@ -8,13 +8,16 @@ services:
       dockerfile: Dockerfile.backend
     container_name: rag-chatbot-backend
     ports:
-      - "8000:8000"
+      # Localhost-only by default: this API has no user accounts and the
+      # destructive/paid endpoints are protected by a single shared key.
+      - "127.0.0.1:8000:8000"
     environment:
       - GROQ_API_KEY=${GROQ_API_KEY}
       - TAVILY_API_KEY=${TAVILY_API_KEY}
       - PINECONE_API_KEY=${PINECONE_API_KEY}
       - PINECONE_ENVIRONMENT=us-east-1
       - PINECONE_INDEX_NAME=rag-index
+      - LEGACY_API_KEY=${LEGACY_API_KEY:?LEGACY_API_KEY must be set - the backend refuses destructive/paid endpoints without it}
       - DATA_DIR=/app/data
     volumes:
       - backend_data:/app/data
@@ -39,6 +42,7 @@ services:
     environment:
       - STREAMLIT_SERVER_HEADLESS=true
       - BACKEND_URL=http://backend:8000
+      - LEGACY_API_KEY=${LEGACY_API_KEY:?LEGACY_API_KEY must be set}
     depends_on:
       backend:
         condition: service_healthy

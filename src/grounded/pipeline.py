@@ -98,13 +98,17 @@ class GroundedPipeline:
         self.generator = generator
         self.config = config or PipelineConfig()
 
+    def retrieve(self, query: str, k: int | None = None) -> list[Hit]:
+        """Retrieve evidence for *query* without generating an answer."""
+        limit = k or self.config.top_k
+        if isinstance(self.searcher, HybridSearcher):
+            return self.searcher.search(query, k=limit)
+        return self.searcher(query, limit)
+
     def ask(self, query: str) -> Trace:
         timings: dict[str, float] = {}
         started = time.perf_counter()
-        if isinstance(self.searcher, HybridSearcher):
-            hits = self.searcher.search(query, k=self.config.top_k)
-        else:
-            hits = self.searcher(query, self.config.top_k)
+        hits = self.retrieve(query)
         timings["retrieve_ms"] = (time.perf_counter() - started) * 1000.0
 
         trace = Trace(query=query, hits=hits, timings_ms=timings)

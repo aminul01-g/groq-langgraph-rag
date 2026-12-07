@@ -1,4 +1,78 @@
-#  RAG Chatbot - Intelligent Document Q&A with Web Search
+#  RAG Studio — provider-agnostic AI knowledge platform
+
+**RAG Studio** (`src/rag_studio/` + `apps/web/`) is the platform built on this repository's measured retrieval core: register, create a workspace, connect your own AI providers (OpenAI, Anthropic, Gemini, Groq, OpenRouter, Ollama, Hugging Face, custom OpenAI-compatible endpoints — keys encrypted at rest), build knowledge bases, ingest documents through background jobs (PDF/DOCX/TXT/Markdown/CSV/JSON/HTML/ZIP/URL), chat with streaming grounded answers and chunk-level citations, inspect execution traces, configure/version RAG pipelines, run measured evaluations, use LangGraph agents and a knowledge graph, and drive everything through the same documented REST API the UI uses.
+
+A workspace created in the UI is seeded with a **keyless mock provider**, so the complete workflow (register → workspace → KB → upload → ask → cite → trace → evaluate) runs with no API keys at all. Add real provider keys whenever you're ready.
+
+### Run RAG Studio locally (no Docker)
+
+```bash
+pip install -e ".[platform,dev]"        # or: uv pip install -e ".[platform,dev]"
+
+# Terminal 1 — API (SQLite by default, tables auto-created; use Alembic for managed upgrades)
+JWT_SECRET=dev-secret APP_ENCRYPTION_KEY=$(python -c "from rag_studio.config import generate_encryption_key; print(generate_encryption_key())") \
+  rag-studio                            # http://localhost:8000  (docs: /docs)
+
+# Terminal 2 — optional worker (the API also processes jobs in-process in local dev)
+rag-studio-worker
+
+# Terminal 3 — web UI
+cd apps/web && npm install && npm run dev   # http://localhost:5173 (proxies /api to :8000)
+```
+
+Database migrations: `DATABASE_URL=… alembic upgrade head` (initial revision is checked in under `migrations/`).
+
+### Run RAG Studio with Docker (PostgreSQL + pgvector)
+
+```bash
+JWT_SECRET=change-me \
+APP_ENCRYPTION_KEY=$(python -c "from rag_studio.config import generate_encryption_key; print(generate_encryption_key())") \
+  docker compose -f docker-compose.platform.yml up -d --build
+# Web UI: http://localhost:8080   API: http://localhost:8000/docs
+# Optional Qdrant: add --profile qdrant
+docker compose -f docker-compose.platform.yml down
+```
+
+### Screenshots (live Groq session)
+
+| Overview — real counts, checklist, recent executions | Grounded chat — Groq answer with validated citations + source panel |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Chat with Groq](docs/screenshots/chat-groq.png) |
+
+| Knowledge graph — extracted entities/relationships | Knowledge Intelligence — contradictions, topics, gaps, temporal coverage |
+|---|---|
+| ![Knowledge graph](docs/screenshots/knowledge-graph.png) | ![Knowledge Intelligence](docs/screenshots/knowledge-intelligence.png) |
+
+### Paper
+
+📄 [paper/rag-studio.pdf](paper/rag-studio.pdf) — *RAG Studio: A Provider-Agnostic,
+Evidence-Grounded Knowledge Intelligence Platform with Measured Retrieval* (Dec 2026).
+Source: [paper/rag-studio.tex](paper/rag-studio.tex) · build notes: [paper/README.md](paper/README.md)
+
+### RAG Studio documentation
+
+- Assessment & reuse map: [docs/PROJECT_ASSESSMENT.md](docs/PROJECT_ASSESSMENT.md)
+- Roadmap: [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md)
+- Architecture & security: [docs/rag-studio-architecture.md](docs/rag-studio-architecture.md)
+- API guide: [docs/rag-studio-api.md](docs/rag-studio-api.md) (interactive OpenAPI at `/docs`)
+- Delivery report (what's done / partial / not done, with evidence): [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md)
+- Product strategy & technical research: [docs/PRODUCT_STRATEGY.md](docs/PRODUCT_STRATEGY.md) · [docs/TECHNICAL_RESEARCH.md](docs/TECHNICAL_RESEARCH.md)
+- Architecture, security, evaluation methodology, deployment, progress: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SECURITY.md](docs/SECURITY.md) · [docs/EVALUATION_METHODOLOGY.md](docs/EVALUATION_METHODOLOGY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/PROGRESS.md](docs/PROGRESS.md)
+- Innovation mission (discovery → selection → implementation → live testing): [docs/INNOVATION_DISCOVERY.md](docs/INNOVATION_DISCOVERY.md) · [docs/IDEA_CATALOG.md](docs/IDEA_CATALOG.md) · [docs/IDEA_SELECTION_REPORT.md](docs/IDEA_SELECTION_REPORT.md) · [docs/MARKET_RESEARCH.md](docs/MARKET_RESEARCH.md) · [docs/COMPETITIVE_ANALYSIS.md](docs/COMPETITIVE_ANALYSIS.md) · [docs/INNOVATION_ARCHITECTURE.md](docs/INNOVATION_ARCHITECTURE.md) · [docs/ML_ENGINEERING_DECISIONS.md](docs/ML_ENGINEERING_DECISIONS.md) · [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) · [docs/EXISTING_ARCHITECTURE.md](docs/EXISTING_ARCHITECTURE.md) · [docs/TECHNICAL_DEBT.md](docs/TECHNICAL_DEBT.md) · [docs/USER_SIMULATION_AND_UX_TESTING.md](docs/USER_SIMULATION_AND_UX_TESTING.md) · [docs/BUGS_AND_FIXES.md](docs/BUGS_AND_FIXES.md) · [docs/PERFORMANCE_AND_RELIABILITY.md](docs/PERFORMANCE_AND_RELIABILITY.md) · [docs/INNOVATION_PROGRESS.md](docs/INNOVATION_PROGRESS.md)
+
+All configuration is environment-driven — see [.env.example](.env.example) (platform section at the bottom). In production (`APP_ENV=production`) startup refuses to run without `JWT_SECRET` and a valid 32-byte `APP_ENCRYPTION_KEY`.
+
+Tests for the platform (mock provider, no real keys needed):
+
+```bash
+python -m pytest tests/test_rag_studio_platform.py -q
+```
+
+---
+
+## Legacy prototype (below)
+
+The original Groq/LangGraph/Pinecone/Streamlit chatbot remains in `backend/` + `frontend/` as the historical prototype this platform grew out of. It is preserved untouched; new work happens in RAG Studio above. The measured retrieval core described next (`grounded/`) is the foundation RAG Studio reuses.
 
 A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGraph**, **Groq**, **Pinecone**, and **Streamlit**. Combines document-based knowledge retrieval with real-time web search capabilities for comprehensive answers.
 
@@ -52,10 +126,10 @@ after idle may take ~30–60s to wake). Technical case study:
 
 ## Evaluation
 
-No real-system metrics exist yet. A labelled evaluation set and harness are in place — see [EVALUATION.md](EVALUATION.md) for the full protocol, exact metric definitions, and what was actually run:
+No real-system metrics exist yet. A labelled evaluation set and harness are in place — see [docs/legacy/evaluation-harness.md](docs/legacy/evaluation-harness.md) for the full protocol, exact metric definitions, and what was actually run:
 
-- **Dataset:** 55 hand-written questions grounded in the repo's own `ARCHITECTURE.md` (`eval/labelled_dataset.jsonl`): 40 answerable, 15 unanswerable (facts deliberately absent from the corpus, to test refusal behaviour).
-- **What was run:** only the harness self-test (mock answers) and a dry run against a stopped backend. The self-test numbers in `eval_results_selftest.json` (token F1 0.2392, context overlap 0.6742) describe the mock, not this system — do not quote them as performance.
+- **Dataset:** 55 hand-written questions grounded in the repo's own legacy architecture doc (`docs/legacy/streamlit-architecture.md`, corpus copy in `eval/corpus/architecture.md`; `eval/labelled_dataset.jsonl`): 40 answerable, 15 unanswerable (facts deliberately absent from the corpus, to test refusal behaviour).
+- **What was run:** only the harness self-test (mock answers) and a dry run against a stopped backend. The self-test numbers in `eval/eval_results_selftest.json` (token F1 0.2392, context overlap 0.6742) describe the mock, not this system — do not quote them as performance.
 - **What is still missing:** a real run, which needs Groq, Pinecone, and Tavily credentials and a running backend. Commands are in EVALUATION.md: clear the index (`DELETE /clear-knowledge-base/`), upload `eval/corpus/architecture.pdf`, then `python eval/evaluate_rag.py --base-url http://127.0.0.1:8000 --dataset eval/labelled_dataset.jsonl --out eval_results.json`.
 - **Known limit:** chunk-level precision@k/recall@k cannot be measured from the current trace — it exposes only a 200-character retrieved-content summary per retrieval node, with no chunk IDs or scores.
 
@@ -411,7 +485,7 @@ docker-compose up -d --build
 
 ## 📊 Performance
 
-No latency or throughput figures have been measured for this system. The figures previously listed here (~100 ms retrieval, ~200 ms embedding generation, 1–3 s LLM inference, 2–10 s end-to-end) were unmeasured estimates from the documentation, not results, and have been removed. The evaluation harness records per-request latency when a real run is made — see [EVALUATION.md](EVALUATION.md).
+No latency or throughput figures have been measured for this system. The figures previously listed here (~100 ms retrieval, ~200 ms embedding generation, 1–3 s LLM inference, 2–10 s end-to-end) were unmeasured estimates from the documentation, not results, and have been removed. The evaluation harness records per-request latency when a real run is made — see [docs/legacy/evaluation-harness.md](docs/legacy/evaluation-harness.md).
 
 ## 🔐 Security Considerations
 
@@ -482,6 +556,21 @@ For issues, questions, or suggestions:
 - [ ] Batch document processing
 - [ ] Export conversation as PDF
 - [ ] Integration with more LLM providers
+
+## 🔎 Evidence mapping (innovation mission)
+
+The grounded core now has a deterministic **evidence map**: retrieved passages are
+decomposed into sentence-level claims (with exact source offsets), compared pairwise,
+and labelled as supporting, contradicting or related. Conflicting claims are grouped
+into clusters so disagreement is shown instead of averaged away.
+
+- Library: `src/grounded/evidence.py` (`build_evidence_map`)
+- CLI: `grounded evidence "your question" --corpus eval/corpus [--json]`
+- API: `POST /evidence` on `grounded-serve`
+- Full design, market research and evaluation: [`docs/innovation/`](docs/innovation/)
+
+The map is rule-based and reproducible; it is a disagreement *candidate generator*, not
+an entailment engine (see the evaluation report for measured limits).
 
 ---
 

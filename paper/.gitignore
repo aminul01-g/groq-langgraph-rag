@@ -1,0 +1,10 @@
+# LaTeX build artifacts (the compiled paper PDF is tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.pdf
+!rag-studio.pdf
+!figures/*.pdf
+figures/*.png

@@ -13,13 +13,13 @@ performance claim.
 - Corpus: [`eval/corpus/architecture.md`](eval/corpus/architecture.md) and
   [`eval/corpus/architecture.pdf`](eval/corpus/architecture.pdf)
   (see [`eval/corpus/README.md`](eval/corpus/README.md))
-- Latest harness output: [`eval_results_selftest.json`](eval_results_selftest.json)
+- Latest harness output: [`eval/eval_results_selftest.json`](../../eval/eval_results_selftest.json)
   — mock self-test only, **not** system performance.
 
 ## The dataset
 
 55 questions, written by hand against the corpus (the repo's own
-`ARCHITECTURE.md`, copied verbatim to `eval/corpus/`).
+`docs/legacy/streamlit-architecture.md` (formerly root `ARCHITECTURE.md`), copied verbatim to `eval/corpus/`).
 
 - **40 answerable questions** — 5 per corpus section (System Architecture,
   Query Processing Flow, Document Processing Pipeline, Session State
@@ -119,7 +119,7 @@ absent — checked by name only, values never read).
 ### 1. Self-test on the new 55-question dataset (mock — NOT system performance)
 
 ```bash
-python eval/evaluate_rag.py --self-test --dataset eval/labelled_dataset.jsonl --out eval_results_selftest.json
+python eval/evaluate_rag.py --self-test --dataset eval/labelled_dataset.jsonl --out eval/eval_results_selftest.json
 ```
 
 Result: 55 questions, 0 errors, token F1 (answerable) **0.2392**, context

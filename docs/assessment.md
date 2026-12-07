@@ -21,7 +21,7 @@ that proves it; none are taken from README summaries.
 
 1. **No real-system metrics exist.** The README states this directly:
    "No real-system metrics exist yet." The only numbers committed
-   (`eval_results_selftest.json`: token F1 0.2392, context overlap 0.6742)
+   (`eval/eval_results_selftest.json`: token F1 0.2392, context overlap 0.6742)
    describe a mock endpoint, not the system.
 2. **Retrieval quality is unmeasurable from the trace.** The API exposes only a
    200-character retrieved-content summary (`backend/main.py:190`) with no chunk

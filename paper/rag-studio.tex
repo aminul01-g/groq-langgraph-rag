@@ -1,0 +1,373 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath}
+
+\definecolor{accent}{HTML}{2E6DA4}
+\hypersetup{colorlinks=true, linkcolor=accent, urlcolor=accent}
+
+\title{RAG Studio: A Provider-Agnostic, Evidence-Grounded Knowledge
+Intelligence Platform with Measured Retrieval}
+\author{Aminul Islam Bhuiyan}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Retrieval-augmented generation (RAG) systems typically answer fluently
+without proving that their answers are supported by retrieved evidence,
+and their quality claims are rarely reproducible. This paper presents
+RAG Studio, an open-source, provider-agnostic knowledge platform built
+around the opposite commitments: (i) a \emph{measured} retrieval core
+whose historical benchmark artifacts are frozen and regression-gated;
+(ii) fail-closed citation validation, so generated sentences that cannot
+be supported by retrieved passages are dropped or the system abstains;
+(iii) a strict separation between deterministic measured metrics and
+LLM-judged scores; and (iv) a knowledge-intelligence layer that analyses
+the corpus itself --- detecting cross-document contradictions, coverage
+gaps, and temporal staleness --- with chunk-level provenance for every
+finding. On the frozen BEIR SciFact benchmark (5{,}183 documents, 300
+queries), dense retrieval with \texttt{bge-small-en-v1.5} reaches
+nDCG@10 $0.7215$ (95\% bootstrap CI $[0.679, 0.765]$), ahead of BM25
+($0.6481$) and hybrid RRF ($0.7029$), with overlapping intervals reported
+honestly rather than spun. We describe the full platform (bring-your-own-AI
+providers, ingestion, pipelines, evaluation laboratory, bounded agents,
+knowledge graph, corpus intelligence), a live verification methodology in
+which the system was operated as a user in a real browser and defects were
+fixed in-process, and the limitations that remain open.
+\end{abstract}
+
+\noindent\textbf{Keywords:} retrieval-augmented generation;
+hybrid retrieval; citation grounding; abstention; evaluation;
+knowledge intelligence
+
+\section{Introduction}
+Retrieval-augmented generation~\cite{lewis2020rag} grounds language-model
+answers in external corpora, yet in most deployed demos three things are
+missing. First, \emph{verifiability}: answers carry citations that no
+component actually checked. Second, \emph{measurability}: quality is
+asserted from anecdotes or from scores produced by the same class of model
+being evaluated. Third, \emph{corpus awareness}: after the first question,
+users cannot see whether their corpus disagrees with itself, where its
+coverage is thin, or which regions have gone stale.
+
+RAG Studio started as a LangGraph/Pinecone/Groq prototype in which
+retrieval quality was literally unmeasurable (traces kept truncated
+summaries instead of chunk identifiers) and evaluation numbers described
+a mock endpoint. The project was rebuilt around a measured core and then
+generalised into a provider-agnostic platform. Our contributions are:
+
+\begin{enumerate}
+\item A frozen, regression-gated benchmark lineage (BEIR SciFact and
+SQuAD grounded-QA studies) whose artifacts are never overwritten;
+new experiments are compared against them (\S\ref{sec:benchmarks}).
+\item Fail-closed grounded generation: per-sentence lexical containment
+validation against retrieved chunks, with abstention when evidence is
+insufficient (\S\ref{sec:core}).
+\item An evaluation laboratory that keeps deterministic measured metrics
+and LLM-judged scores in separate, explicitly labelled lanes
+(\S\ref{sec:platform}).
+\item A knowledge-intelligence suite --- corpus-wide contradiction
+detection, topic discovery, knowledge-gap analysis, temporal coverage,
+and citation-grounded research briefs --- built deterministically on the
+same evidence machinery, with a live-found precision policy
+(\S\ref{sec:intelligence}).
+\item A provider-agnostic platform (encrypted bring-your-own-key
+credentials, capability-aware adapters, independent chat/embedding/judge
+model roles) in which every user-interface control executes real backend
+behaviour (\S\ref{sec:platform}).
+\end{enumerate}
+
+\section{Related work}
+RAG was introduced by Lewis et al.~\cite{lewis2020rag} and surveyed by
+Gao et al.~\cite{gao2023survey}. Lexical BM25~\cite{robertson2009bm25}
+and dense passage retrieval~\cite{karpukhin2020dpr} remain the two
+dominant retrieval families; reciprocal rank fusion (RRF)
+~\cite{cormack2009rrf} combines them without score calibration.
+BEIR~\cite{thakur2021beir} provides the heterogeneous zero-shot retrieval
+benchmark we adopt for frozen measurement, and SQuAD~\cite{rajpurkar2016squad}
+provides the grounded-QA setting for our refusal/citation studies.
+Sentence embeddings~\cite{reimers2019sbert} underlie our default local
+embedder. Self-RAG~\cite{asai2024selfrag} argues for learned reflection
+tokens to decide when to retrieve and critique; we instead take a
+deterministic, inspectable post-hoc stance (containment validation),
+trading adaptivity for auditability --- a deliberate choice for technical
+and research users who must defend an answer. RAGAS-style
+pipelines~\cite{es2023ragas} popularised LLM-judged faithfulness metrics;
+we use judge models only in a clearly separated lane (\S\ref{sec:platform}),
+never averaged into measured results. Agent frameworks such as
+LangGraph~\cite{langgraph} provide the execution substrate for our
+bounded workflows; our contribution there is the surrounding discipline
+(allowlisted tools, step/time caps, traced steps, plain-language
+abstention), not the graph machinery.
+
+\section{System overview}
+Figure~\ref{fig:arch} summarises the layering. Two properties matter.
+First, the \emph{frozen core} (\texttt{src/grounded}) is dependency-light
+and imports nothing from the platform; the platform imports it read-only.
+Historical benchmark artifacts therefore cannot be silently rewritten by
+product code. Second, the platform is a modular monolith (FastAPI +
+SQLAlchemy schema of 29 tables; React/TypeScript SPA) with database-backed
+background jobs, so a single-node install is one command while the queue,
+vector-store, and rate-limiting seams can be swapped when load demands.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.pdf}
+\caption{RAG Studio layers. The frozen measured core supplies BM25,
+dense retrieval, RRF fusion, chunking, citation validation, metrics, and
+the claim-level evidence map; the platform adds tenancy, providers,
+ingestion, pipelines, evaluation, agents, developer APIs, and corpus
+intelligence.}
+\label{fig:arch}
+\end{figure}
+
+Documents are parsed (PDF, DOCX, TXT, Markdown, CSV, JSON, HTML, ZIP,
+URL with an SSRF guard), chunked by one of eight strategies (grounded,
+recursive, fixed, sentence, semantic, markdown, structure, parent-child),
+embedded by a user-configured provider, and stored behind a vector-store
+abstraction (\texttt{local\_exact} locally; pgvector, Qdrant REST, and
+FAISS adapters implemented). Every tenant-owned row carries a workspace
+id; cross-workspace access returns 404 rather than leaking existence.
+
+\section{The measured retrieval core}
+\label{sec:core}
+\textbf{Retrieval.} BM25 over tokenised chunks, dense cosine search over
+\texttt{bge-small-en-v1.5} embeddings (fastembed, local), and their RRF
+fusion~\cite{cormack2009rrf} with $k{=}60$ as shipped after sensitivity
+sweeps. The platform additionally supports metadata/document filters,
+query rewriting, multi-query fusion, LLM or cross-encoder reranking,
+parent-child expansion, and context compression --- each recorded on the
+persisted execution trace.
+
+\textbf{Grounded generation.} A fixed system prompt constrains the model
+to the retrieved evidence and requires bracketed chunk citations.
+Returned sentences are parsed and validated by lexical containment
+against the cited chunk's text; unsupported sentences are dropped in
+grounded mode, and if nothing survives the system abstains with a
+plain-language explanation. A heuristic retrieval-confidence estimate
+(result-set fill $\times$ score spread $\times$ supported-citation
+fraction, scaled down on abstention) is persisted on traces and labelled
+as a heuristic --- it is \emph{not} a calibrated probability; calibration
+is future work (\S\ref{sec:limits}).
+
+\textbf{Evidence map.} Independently of any model, retrieved passages are
+split into sentence-level claims with exact character offsets; claims are
+compared pairwise (token overlap, polarity, numbers, years) and labelled
+supporting / contradicting / related, then clustered~\cite{gao2023survey}.
+Every claim points back to \texttt{chunk\_id[start:end]}, making
+disagreement inspectable without trusting a narrator model.
+
+\section{Benchmarks and frozen results}
+\label{sec:benchmarks}
+\subsection{BEIR SciFact (frozen)}
+Table~\ref{tab:scifact} and Figure~\ref{fig:scifact} report the frozen
+artifact ($5{,}183$ documents, 300 test queries, external qrels, one chunk
+per document). Dense retrieval leads on nDCG@10; hybrid RRF leads on
+Recall@100; intervals overlap, and we report that overlap rather than a
+winner narrative. The shipped configuration ($k{=}60$) survived sweeps
+over $k$, candidate depth, chunking, and embedder, plus held-out splits and
+two additional BEIR datasets (NFCorpus, ArguAna) --- the sensitivity study
+concluded there was no justification to change the default, and the
+platform regression gate fails CI if a re-run drifts beyond tolerance.
+
+\begin{table}[t]
+\centering
+\caption{Frozen BEIR SciFact results (historical artifact; never overwritten).}
+\label{tab:scifact}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & nDCG@10 & Recall@100 & MRR@10 \\
+\midrule
+BM25 (unstemmed) & 0.6481 [0.603, 0.694] & 0.8659 & 0.6131 \\
+Dense (bge-small) & 0.7215 [0.679, 0.765] & 0.9550 & 0.6891 \\
+Hybrid (RRF, $k{=}60$) & 0.7029 [0.658, 0.748] & 0.9650 & 0.6736 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/scifact.pdf}
+\caption{Frozen BEIR SciFact results from
+\texttt{benchmarks/results/scifact-results.json} (replotted in
+\texttt{paper/make\_figures.py}). Whiskers are 95\% bootstrap intervals;
+their overlap is part of the result.}
+\label{fig:scifact}
+\end{figure}
+
+\subsection{SQuAD grounded-QA studies (frozen)}
+On a seeded SQuAD v2 sample (100 answerable, 100 unanswerable), an
+extractive baseline achieved retrieval R@5 $0.98$ yet $0.00$ correct
+refusal and $0.3433$ citation-gold accuracy, while an LLM configuration
+reached $0.65$ correct refusal and $0.95$ citation-gold accuracy. The
+lesson is encoded in the product: retrieval recall does not imply
+grounded answers; evidence sufficiency and citation support must be
+measured separately --- which is why the evaluation laboratory reports
+citation-support rate alongside retrieval metrics.
+
+\section{Platform capabilities}
+\label{sec:platform}
+\textbf{Providers.} Mock (harness testing), local fastembed, an
+OpenAI-compatible family (OpenAI, Groq, OpenRouter, Ollama, Hugging Face,
+custom endpoints), Anthropic, and Gemini adapters sit behind capability
+flags (chat / embeddings / rerank / judge). Keys are AES-256-GCM encrypted
+at rest, never returned by the API, and redacted from errors and logs;
+production startup fails closed without real secrets. Groq was verified
+end-to-end in the live browser (connection test, model discovery, cited
+chat, pipeline, evaluation, agent, graph extraction); the remaining
+adapters are implemented to each vendor's HTTP shape and contract-tested,
+and are labelled as not live-verified where that is the truth.
+\textbf{Pipelines.} Versioned, executable pipeline templates with an
+ordered component editor (search, rewrite, rerank, compression,
+generation, citation); every rendered component changes server-side
+execution --- there is no decorative canvas.
+\textbf{Evaluation laboratory.} Datasets carry ground-truth relevant
+chunk/document ids; experiments compute Recall@K, Precision@K, MRR, nDCG,
+token-F1, citation-support rate, latency, tokens, and cost (labelled
+estimate unless provider-reported) with bootstrap intervals. Optional
+LLM-judged faithfulness/relevancy scores are stored and displayed under
+distinct \texttt{\_llm\_judged} names and excluded from measured
+aggregates. The frozen SciFact baseline can be imported for comparison
+without altering it.
+\textbf{Agents.} Bounded LangGraph workflows (research, summarize,
+compare, extract, contradiction, report) over user-selected knowledge
+bases: allowlisted tools (retrieval, synthesis, evidence map), step and
+time caps, traced steps, and plain-language abstention. Document content
+is framed as untrusted data; there is no code-execution tool.
+\textbf{Developer platform.} Scoped API keys (shown once, hashed at rest),
+HMAC-signed webhooks, usage records, audit logs, and credential-free
+workspace export.
+
+\section{Knowledge intelligence}
+\label{sec:intelligence}
+The distinctive layer analyses the corpus itself, deterministically:
+
+\textbf{Contradiction scan.} All chunks in a knowledge base are fed to the
+evidence map. Because a KB-wide scan is noisier than a query-scoped map,
+surfacing applies a platform policy: fragment claims (URL lines,
+headings) are filtered by a substantive-claim test ($\geq$4 alphabetic
+tokens comprising at least half the claim), and only pairs with Jaccard
+overlap $\geq 0.35$ (frozen floor $0.20$) are reported, always with both
+passages cited. Caps (400 chunks / 300 claims) are explicit in responses.
+
+\textbf{Topic discovery.} Greedy leader clustering over stored chunk
+embeddings (cosine $\geq 0.55$; lexical token vectors $\geq 0.30$ as
+fallback), labelled by TF-IDF head terms excluding pure numerics;
+singletons are reported separately.
+
+\textbf{Knowledge gaps.} Abstained traces for the base, failed documents,
+thinly sourced graph entities ($\leq$1 relationship/document),
+single-document topics, and never-retrieved chunks (trace hits vs.\
+inventory) are aggregated into an actionable gap list.
+
+\textbf{Temporal coverage.} Per-chunk years (metadata first, then in-text)
+yield a timeline with named uncovered spans.
+
+\textbf{Research briefs.} A bounded agent report over one or more bases,
+plus a deterministic evidence map over its passages, sources, and an
+explicit insufficient-evidence flag.
+
+\emph{Worked example (live-verified).} Two near-identical trial reports
+asserting hospital-admission reductions of $12\%$ and $41\%$ (otherwise
+identical text) were uploaded through the UI. The scan reported exactly
+that pair (Jaccard $0.88$, both chunk ids cited); a 2020/2023 timeline
+document exposed a $2021$--$2022$ coverage gap; and a research brief
+produced a structured, cited report with an explicit disagreement
+section. The same scan initially reported URL-fragment false positives on
+a real r\'esum\'e corpus; the policy above is the fix, regression-tested
+and re-verified live (\S\ref{sec:verification}).
+
+\section{Verification methodology}
+\label{sec:verification}
+Automated: 90 tests pass (69 pre-existing core tests + 21 platform
+integration tests covering auth/tenancy, encrypted providers,
+ingestion-to-cited-chat, streaming, abstention, pipelines, scopes,
+measured evaluation, agents/graph, multi-format parsing incl.\ ZIP,
+SSRF guard, FAISS, Qdrant contract, and the intelligence suite with
+cross-tenant isolation), plus lint/format/type gates.
+Live: the running system was operated as a user in Chromium across four
+personas (beginner, researcher, ML engineer, advanced developer) with a
+real Groq credential. Defects found this way --- a no-workspace dead-end
+loop, fullwidth-bracket citations rejected by the validator, a
+token-expiry dead-end, raw abstention sentinels in agent output, stale
+evaluation detail, model-capability misclassification, and the
+contradiction-scan false positives of \S\ref{sec:intelligence} --- were
+each fixed at root cause, regression-tested, and re-run live. Full logs
+are maintained in \texttt{docs/USER\_SIMULATION\_AND\_UX\_TESTING.md} and
+\texttt{docs/BUGS\_AND\_FIXES.md}.
+
+\section{Limitations and threats to validity}
+\label{sec:limits}
+Containment validation is lexical, not semantic entailment: faithful
+paraphrases can fail (false abstentions) and topical-but-wrong sentences
+sharing vocabulary can pass (false accepts); it is a floor, not a proof.
+Contradiction detection inherits those limits --- it is a triage signal
+with both passages shown, never asserted fact. Retrieval confidence is an
+uncalibrated heuristic. Headline benchmark intervals overlap; small
+hand-made evaluation sets have wide intervals, which the laboratory
+reports instead of hiding. Mock-provider runs measure the harness, never
+semantic quality, and are labelled as such. pgvector/Qdrant live-server
+paths, OCR/multimodal ingestion, and graph-enhanced multi-hop retrieval
+remain unverified or evidence-gated experiments: each must beat a measured
+baseline in the laboratory before exposure, per the project's
+measurement-first rule. Deployment is single-node by design today
+(in-process rate limiting, database-backed job queue); scaling seams are
+documented but unexercised at scale, and no performance-at-scale claim is
+made.
+
+\section{Conclusion}
+RAG Studio's argument is that trust in RAG is an engineering property ---
+frozen measurements, fail-closed citations, separated measured/judged
+lanes, corpus-level intelligence with provenance --- rather than a prompt.
+The platform is usable by beginners (seeded keyless mock, guided
+onboarding) without hiding the machinery (traces, chunk inspector,
+evaluation laboratory) from engineers and researchers. All code, benchmarks,
+and this paper are open source; the frozen artifacts and the commands to
+reproduce every number cited here are in the repository.
+
+\section*{Reproducibility}
+\begin{verbatim}
+python -m grounded.cli benchmark scifact --embedder fastembed
+python -m pytest -q            # 90 passed, 2 skipped (mock; no keys)
+cd paper && python make_figures.py && pdflatex rag-studio && \
+  pdflatex rag-studio          # this paper + figures
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{lewis2020rag} P.~Lewis et al. Retrieval-augmented generation for
+knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020.
+\bibitem{gao2023survey} Y.~Gao, Y.~Xiong, X.~Gao, K.~Jia, J.~Pan, Y.~Bi,
+Y.~Dai, J.~Sun, M.~Wang, H.~Wang. Retrieval-augmented generation for large
+language models: A survey. arXiv preprint, 2023.
+\bibitem{robertson2009bm25} S.~Robertson, H.~Zaragoza. The probabilistic
+relevance framework: BM25 and beyond. \emph{Foundations and Trends in
+Information Retrieval}, 2009.
+\bibitem{karpukhin2020dpr} V.~Karpukhin et al. Dense passage retrieval for
+open-domain question answering. \emph{EMNLP}, 2020.
+\bibitem{cormack2009rrf} G.~V. Cormack, C.~L.~A. Clarke, S.~B\"uttcher.
+Reciprocal rank fusion outperforms condorcet and individual rank learning
+methods. \emph{SIGIR}, 2009.
+\bibitem{thakur2021beir} N.~Thakur, N.~Reimers, A.~R\"uckl\'e, M.~Srivastava,
+I.~Gurevych. BEIR: A heterogenous benchmark for zero-shot evaluation of
+information retrieval models. \emph{NeurIPS Datasets and Benchmarks}, 2021.
+\bibitem{rajpurkar2016squad} P.~Rajpurkar, J.~Zhang, L.~Lipton, J.~Liang.
+SQuAD: 100{,}000+ questions for machine comprehension of text. \emph{EMNLP},
+2016.
+\bibitem{reimers2019sbert} N.~Reimers, I.~Gurevych. Sentence-BERT: Sentence
+embeddings using Siamese BERT-networks. \emph{EMNLP-IJCNLP}, 2019.
+\bibitem{asai2024selfrag} A.~Asai et al. Self-RAG: Learning to retrieve,
+generate, and critique through self-reflection. \emph{ICLR}, 2024.
+\bibitem{es2023ragas} S.~Es, J.~James, L.~Espinosa-Anke, S.~Schockaert.
+RAGAs: Automated evaluation of retrieval augmented generation. arXiv
+preprint, 2023.
+\bibitem{langgraph} LangChain team. LangGraph documentation.
+\url{https://langchain-ai.github.io/langgraph/} (accessed Dec 2026).
+\end{thebibliography}
+
+\end{document}
