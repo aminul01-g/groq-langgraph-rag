@@ -157,14 +157,34 @@ class EvidenceMap:
         }
 
 
-def sentence_spans(text: str) -> list[tuple[int, int]]:
-    """Sentence boundaries as offsets into the *original* text."""
+def _line_spans(text: str) -> list[tuple[int, int]]:
+    """Content spans of each line, keeping offsets into the original text."""
     spans: list[tuple[int, int]] = []
     cursor = 0
-    for match in _SENTENCE_BOUNDARY.finditer(text):
-        spans.append((cursor, match.start()))
-        cursor = match.end()
-    spans.append((cursor, len(text)))
+    for line in text.splitlines(keepends=True):
+        end = cursor + len(line.rstrip("\r\n"))
+        spans.append((cursor, end))
+        cursor += len(line)
+    if cursor < len(text):  # final line without a newline
+        spans.append((cursor, len(text)))
+    return spans
+
+
+def sentence_spans(text: str) -> list[tuple[int, int]]:
+    """Sentence boundaries as offsets into the *original* text.
+
+    Line boundaries are honoured as well as sentence punctuation: markdown
+    headings and list items rarely end with a period, and merging a heading
+    into the paragraph below it produces a nonsense "claim".
+    """
+    spans: list[tuple[int, int]] = []
+    for line_start, line_end in _line_spans(text):
+        segment = text[line_start:line_end]
+        cursor = 0
+        for match in _SENTENCE_BOUNDARY.finditer(segment):
+            spans.append((line_start + cursor, line_start + match.start()))
+            cursor = match.end()
+        spans.append((line_start + cursor, line_end))
     trimmed: list[tuple[int, int]] = []
     for start, end in spans:
         while start < end and text[start].isspace():

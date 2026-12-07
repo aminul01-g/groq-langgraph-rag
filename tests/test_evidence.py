@@ -48,6 +48,17 @@ def test_sentence_spans_are_exact_offsets():
     ]
 
 
+def test_sentence_spans_respect_line_boundaries():
+    text = "# Heading\n\nA real claim about soil moisture sensors.\nAnother line without punctuation"
+    spans = sentence_spans(text)
+    pieces = [text[start:end] for start, end in spans]
+    assert "# Heading" in pieces
+    assert "A real claim about soil moisture sensors." in pieces
+    assert "Another line without punctuation" in pieces
+    # No span may straddle a newline.
+    assert all("\n" not in piece for piece in pieces)
+
+
 def test_claims_preserve_verifiable_provenance():
     chunk = chunk_document("provenance", DOC)[0]
     claims = claims_from_chunk(chunk)
