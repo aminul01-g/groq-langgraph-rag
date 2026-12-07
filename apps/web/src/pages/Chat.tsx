@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Download, FileText, Plus, RefreshCw, Send, Trash2 } from "lucide-react";
 import { del, get, post, streamChat } from "../api";
-import { Badge, EmptyState, ErrorBox, Markdown, Skeleton, useConfirm } from "../components/ui";
+import { Badge, EmptyState, ErrorBox, Markdown, Modal, Skeleton, useConfirm } from "../components/ui";
 import type { PageProps } from "../types";
 
 interface Settings {
@@ -32,6 +32,7 @@ export default function ChatPage({ workspaceId, toast }: PageProps) {
   const [sources, setSources] = useState<any[]>([]);
   const [sourceTitle, setSourceTitle] = useState("Sources");
   const [showSettings, setShowSettings] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { confirm, dialog } = useConfirm();
 
@@ -124,7 +125,8 @@ export default function ChatPage({ workspaceId, toast }: PageProps) {
     setSourceTitle(message.role === "assistant" ? "Sources for this answer" : "Citations");
     if (message.citations?.length) {
       setSources(message.citations.map((c: any) => ({
-        chunk_id: c.chunk_id, filename: c.filename, page: c.page, section: c.section,
+        chunk_id: c.chunk_id, kb_id: c.kb_id, document_id: c.document_id,
+        filename: c.filename, page: c.page, section: c.section,
         text: c.sentence, score: null, supported: c.supported,
       })));
     }
@@ -138,6 +140,20 @@ export default function ChatPage({ workspaceId, toast }: PageProps) {
       } catch {
         /* citations already shown */
       }
+    }
+  }
+
+  async function openPreview(source: any) {
+    const kbId = source.kb_id || settings.kb_id;
+    if (!kbId || !source.document_id) {
+      toast("Preview is not available for this source", "error");
+      return;
+    }
+    try {
+      const data = await get<any>(`/api/v1/workspaces/${workspaceId}/knowledge-bases/${kbId}/documents/${source.document_id}/preview`);
+      setPreviewDoc({ filename: data.document?.filename || source.filename || "Document", text: data.text_preview || "", chunks: data.chunks || [] });
+    } catch (err: any) {
+      toast(err?.message || "Failed to load document preview", "error");
     }
   }
 
@@ -375,11 +391,25 @@ export default function ChatPage({ workspaceId, toast }: PageProps) {
                 {s.section ? <div className="muted small" style={{ marginTop: 3 }}>{s.section}</div> : null}
                 <p>{(s.text || s.sentence || "").slice(0, 420)}</p>
                 {s.chunk_id && <div className="mono muted small" style={{ marginTop: 4 }}>[{s.chunk_id}]</div>}
+                {s.document_id && (
+                  <div style={{ marginTop: 6 }}>
+                    <button className="btn btn-sm btn-ghost" onClick={() => openPreview(s)}>Preview document</button>
+                  </div>
+                )}
               </div>
             ))
           )}
         </aside>
       </div>
+
+      {previewDoc && (
+        <Modal title={previewDoc.filename} onClose={() => setPreviewDoc(null)} wide>
+          <p className="muted small">{previewDoc.chunks?.length || 0} chunks ingested from this document.</p>
+          <pre className="mono" style={{ whiteSpace: "pre-wrap", maxHeight: 420, overflowY: "auto", background: "var(--surface-2)", padding: 12, borderRadius: 8 }}>
+            {previewDoc.text || "(no extracted text)"}
+          </pre>
+        </Modal>
+      )}
     </div>
   );
 }

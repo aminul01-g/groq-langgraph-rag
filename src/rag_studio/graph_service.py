@@ -46,6 +46,37 @@ def _get_or_create_entity(
     return row
 
 
+_STOP_ENTITY_NAMES = {
+    "why",
+    "how",
+    "what",
+    "when",
+    "where",
+    "the",
+    "and",
+    "solid",
+    "state",
+    "field notes",
+    "introduction",
+    "conclusion",
+    "overview",
+    "section",
+    "chapter",
+    "figure",
+    "table",
+}
+
+
+def _is_usable_entity_name(name: str) -> bool:
+    """Filter fragment/generic entities LLMs and heuristics produce from
+    headings (e.g. "Solid", "Why", "Field Notes") — they make the graph
+    look broken even when real entities were extracted correctly."""
+    cleaned = " ".join((name or "").strip().split())
+    if len(cleaned) < 3:
+        return False
+    return cleaned.lower() not in _STOP_ENTITY_NAMES
+
+
 def _heuristic_entities(text: str) -> list[str]:
     phrases = re.findall(
         r"\b(?:[A-Z][a-zA-Z0-9]+(?:\s+(?:[A-Z][a-zA-Z0-9]+|of|the|and)){0,3})\b", text
@@ -54,7 +85,12 @@ def _heuristic_entities(text: str) -> list[str]:
     stop = {"The", "This", "That", "Figure", "Table", "Section", "Chapter"}
     for phrase in phrases:
         phrase = re.sub(r"\s+(?:of|the|and)$", "", phrase.strip())
-        if phrase and phrase not in stop and len(phrase) > 2 and phrase not in cleaned:
+        if (
+            phrase
+            and phrase not in stop
+            and _is_usable_entity_name(phrase)
+            and phrase not in cleaned
+        ):
             cleaned.append(phrase)
     return cleaned[:12]
 
@@ -80,7 +116,7 @@ def extract_for_chunks(
                     messages=[
                         {
                             "role": "system",
-                            "content": 'Extract entities and relationships from the passage. Return ONLY JSON {"entities":[{"name":...,"type":...}],"relations":[{"source":...,"relation":...,"target":...}]} using exact names from the passage.',
+                            "content": 'Extract entities and relationships from the passage. Return ONLY JSON {"entities":[{"name":...,"type":...}],"relations":[{"source":...,"relation":...,"target":...}]}. Use complete noun phrases exactly as written in the passage. Do not split hyphenated compound names. Do not use headings, question words (why/how/what), or single generic adjectives as entities.',
                         },
                         {"role": "user", "content": chunk.text[:3000]},
                     ],
@@ -91,10 +127,15 @@ def extract_for_chunks(
                 entity_names = {
                     e.get("name", ""): e.get("type", "concept")
                     for e in parsed.get("entities", [])
-                    if e.get("name")
+                    if e.get("name") and _is_usable_entity_name(str(e.get("name", "")))
                 }
                 for rel in parsed.get("relations", []):
-                    if rel.get("source") and rel.get("target"):
+                    if (
+                        rel.get("source")
+                        and rel.get("target")
+                        and _is_usable_entity_name(str(rel["source"]))
+                        and _is_usable_entity_name(str(rel["target"]))
+                    ):
                         pairs.append(
                             (
                                 str(rel["source"]),

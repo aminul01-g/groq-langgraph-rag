@@ -41,6 +41,7 @@ platform = [
   "cryptography>=43",
   "argon2-cffi>=23",
   "langgraph>=0.2",
+  "faiss-cpu>=1.9",
 ]
 serve = [
   "fastapi>=0.115",

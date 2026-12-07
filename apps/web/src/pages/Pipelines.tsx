@@ -1,8 +1,23 @@
 import React, { useEffect, useState } from "react";
-import { Copy, Play, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Play, Plus, Search, Trash2, Workflow } from "lucide-react";
 import { del, get, post } from "../api";
 import { Badge, EmptyState, ErrorBox, Field, Markdown, Modal, Skeleton, useConfirm } from "../components/ui";
 import { fmtDate, fmtDateShort, type PageProps } from "../types";
+
+const COMPONENT_TYPES = [
+  "query_rewriter",
+  "multi_query",
+  "vector_search",
+  "bm25_search",
+  "hybrid_search",
+  "metadata_filter",
+  "reranker",
+  "context_compressor",
+  "context_builder",
+  "parent_child_expander",
+  "llm_generator",
+  "citation_generator",
+];
 
 function JsonView({ data }: { data: any }) {
   return (
@@ -26,6 +41,9 @@ export function PipelinesPage({ workspaceId, toast, navigate }: PageProps) {
   const [result, setResult] = useState<any>(null);
   const [newVersionText, setNewVersionText] = useState("");
   const [showVersion, setShowVersion] = useState(false);
+  const [showEditor, setShowEditor] = useState(false);
+  const [editorComponents, setEditorComponents] = useState<any[]>([]);
+  const [newComponentType, setNewComponentType] = useState("hybrid_search");
   const { confirm, dialog } = useConfirm();
 
   const load = async () => {
@@ -96,6 +114,40 @@ export function PipelinesPage({ workspaceId, toast, navigate }: PageProps) {
       setExecutions(rows);
     } catch (err: any) {
       toast(err?.message || "Execution failed", "error");
+    }
+  }
+
+  function openEditor() {
+    if (!selected) return;
+    const comps = Array.isArray(selected.config?.components) ? selected.config.components : [];
+    setEditorComponents(JSON.parse(JSON.stringify(comps)));
+    setShowEditor(true);
+  }
+
+  function moveComponent(index: number, direction: -1 | 1) {
+    setEditorComponents((comps) => {
+      const next = [...comps];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return comps;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  async function saveEditorVersion(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selected || editorComponents.length === 0) {
+      toast("Add at least one component", "error");
+      return;
+    }
+    try {
+      const config = { ...(selected.config || {}), components: editorComponents };
+      await post(`/api/v1/workspaces/${workspaceId}/rag-pipelines/${selected.id}/versions`, { config });
+      toast("New pipeline version saved from visual editor");
+      setShowEditor(false);
+      await load();
+    } catch (err: any) {
+      toast(err?.message || "Failed to save pipeline version", "error");
     }
   }
 
@@ -206,7 +258,8 @@ export function PipelinesPage({ workspaceId, toast, navigate }: PageProps) {
                 </div>
               )}
               <div className="row-actions">
-                <button className="btn btn-sm" onClick={() => { setNewVersionText(JSON.stringify(selected.config || {}, null, 2)); setShowVersion(true); }}>Save new version</button>
+                <button className="btn btn-sm" onClick={() => { setNewVersionText(JSON.stringify(selected.config || {}, null, 2)); setShowVersion(true); }}>Save new version (JSON)</button>
+                <button className="btn btn-sm btn-primary" onClick={openEditor}><Workflow size={14} /> Edit components visually</button>
               </div>
               <h3 style={{ marginTop: 16 }}>Execution history</h3>
               {executions.length === 0 ? <p className="muted small">No executions yet.</p> : executions.map((e) => (
@@ -220,6 +273,60 @@ export function PipelinesPage({ workspaceId, toast, navigate }: PageProps) {
           )}
         </section>
       </div>
+
+      {showEditor && selected && (
+        <Modal title={`Pipeline components — ${selected.name}`} onClose={() => setShowEditor(false)} wide>
+          <p className="muted small">
+            Components execute top-to-bottom through the backend. Reorder, add or remove stages, then save as a new
+            version — previous versions stay available in the pipeline history. Flat settings (top_k, strategy hints)
+            already on this pipeline are preserved.
+          </p>
+          <form onSubmit={saveEditorVersion}>
+            <div className="stack" style={{ gap: 8, marginBottom: 12 }}>
+              {editorComponents.length === 0 && <p className="muted">No components yet — add one below.</p>}
+              {editorComponents.map((comp: any, i: number) => (
+                <div key={i} className="row">
+                  <Badge>{i + 1}</Badge>
+                  <select
+                    aria-label={`Component ${i + 1} type`}
+                    value={comp.type}
+                    onChange={(e) => setEditorComponents((comps) => comps.map((c, j) => (j === i ? { ...c, type: e.target.value } : c)))}
+                    style={{ flex: 1 }}
+                  >
+                    {COMPONENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                  <button type="button" className="icon-btn" title="Move up" disabled={i === 0} onClick={() => moveComponent(i, -1)}><ArrowUp size={15} /></button>
+                  <button type="button" className="icon-btn" title="Move down" disabled={i === editorComponents.length - 1} onClick={() => moveComponent(i, 1)}><ArrowDown size={15} /></button>
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    title="Remove component"
+                    onClick={() => setEditorComponents((comps) => comps.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="row">
+              <select aria-label="New component type" value={newComponentType} onChange={(e) => setNewComponentType(e.target.value)} style={{ flex: 1 }}>
+                {COMPONENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setEditorComponents((comps) => [...comps, { type: newComponentType, params: {} }])}
+              >
+                <Plus size={14} /> Add component
+              </button>
+            </div>
+            <div className="row-actions">
+              <button className="btn btn-primary" type="submit">Save as new version</button>
+              <button className="btn" type="button" onClick={() => setShowEditor(false)}>Cancel</button>
+            </div>
+          </form>
+        </Modal>
+      )}
 
       {showVersion && selected && (
         <Modal title={`New version of ${selected.name}`} onClose={() => setShowVersion(false)} wide>

@@ -789,6 +789,7 @@ def hit_to_dict(hit: InternalHit, filename: str = "") -> dict:
     return {
         "chunk_id": row.chunk_id,
         "chunk_db_id": row.id,
+        "kb_id": row.kb_id,
         "document_id": row.document_id,
         "filename": filename,
         "page": row.page,
@@ -1044,6 +1045,7 @@ def run_rag(
         hit = by_chunk.get(citation.get("chunk_id") or "")
         if hit is not None:
             citation["document_id"] = hit.row.document_id
+            citation["kb_id"] = hit.row.kb_id
             citation["chunk_db_id"] = hit.row.id
             citation["filename"] = filenames.get(hit.row.document_id, "")
             citation["page"] = hit.row.page
@@ -1287,6 +1289,7 @@ def stream_run_rag(
             citation.update(
                 {
                     "document_id": hit.row.document_id,
+                    "kb_id": hit.row.kb_id,
                     "chunk_db_id": hit.row.id,
                     "filename": filenames.get(hit.row.document_id, ""),
                     "page": hit.row.page,

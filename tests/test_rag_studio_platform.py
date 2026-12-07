@@ -511,6 +511,129 @@ def test_normalize_citation_brackets():
     assert normalized.count("[23fe33eb73a3e70c]") == 2
 
 
+def test_graph_entity_filter():
+    from rag_studio.graph_service import _is_usable_entity_name
+
+    assert _is_usable_entity_name("Gulf Stream")
+    assert _is_usable_entity_name("Solid-State Batteries")
+    assert not _is_usable_entity_name("Solid")
+    assert not _is_usable_entity_name("Why")
+    assert not _is_usable_entity_name("Field Notes")
+    assert not _is_usable_entity_name("ab")
+
+
+def test_faiss_vector_store(platform):
+    pytest.importorskip("faiss")
+    client, _settings, _app = platform
+    _register(client)
+    ws = _workspace(client)
+    kb_resp = client.post(
+        f"/api/v1/workspaces/{ws['id']}/knowledge-bases",
+        json={"name": "Faiss KB", "vector_store": "faiss"},
+    )
+    assert kb_resp.status_code == 201, kb_resp.text
+    kb = kb_resp.json()
+    up = client.post(
+        f"/api/v1/workspaces/{ws['id']}/knowledge-bases/{kb['id']}/documents",
+        files={"file": ("notes.txt", io.BytesIO(DOC_TEXT.encode()), "text/plain")},
+    )
+    assert up.status_code == 202, up.text
+    job = _wait_job(client, ws["id"], up.json()["job"]["id"])
+    assert job["status"] == "completed", job
+    ask = client.post(
+        f"/api/v1/workspaces/{ws['id']}/rag/ask",
+        json={
+            "kb_id": kb["id"],
+            "query": "What is the capital of France?",
+            "config": {"strategy": "dense"},
+        },
+    )
+    assert ask.status_code == 200, ask.text
+    assert ask.json()["citations"] and ask.json()["citations"][0]["supported"] is True
+
+
+def test_qdrant_adapter_rest_contract(platform, monkeypatch):
+    import httpx
+
+    import rag_studio.vectorstore as vs
+    from rag_studio.models import DocumentChunk
+    from rag_studio.vectorstore import QdrantAdapter, VectorRecord
+
+    client, _settings, app = platform
+    _register(client)
+    ws = _workspace(client)
+    kb, doc = _make_kb_with_doc(client, ws["id"], DOC_TEXT)
+
+    db = app.state.session_factory()
+    try:
+        rows = db.query(DocumentChunk).filter(DocumentChunk.kb_id == kb["id"]).all()
+        records = [
+            VectorRecord(
+                chunk_db_id=r.id,
+                chunk_id=r.chunk_id,
+                embedding=list(r.embedding or []),
+                workspace_id=ws["id"],
+                kb_id=kb["id"],
+                document_id=doc["id"],
+                metadata={"document_id": doc["id"]},
+            )
+            for r in rows
+            if r.embedding
+        ]
+        assert records
+        calls: list[tuple[str, str]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            calls.append((request.method, request.url.path))
+            if request.url.path.endswith("/points/search"):
+                first = records[0]
+                return httpx.Response(
+                    200,
+                    json={
+                        "result": [
+                            {
+                                "score": 0.91,
+                                "payload": {
+                                    "chunk_db_id": first.chunk_db_id,
+                                    "chunk_id": first.chunk_id,
+                                    "workspace_id": ws["id"],
+                                    "kb_id": kb["id"],
+                                    "document_id": doc["id"],
+                                },
+                            }
+                        ]
+                    },
+                )
+            return httpx.Response(
+                200, json={"status": "ok", "result": {"points_count": len(records)}}
+            )
+
+        real_client = httpx.Client
+        monkeypatch.setattr(
+            vs.httpx,
+            "Client",
+            lambda *a, **k: real_client(
+                transport=httpx.MockTransport(handler), timeout=k.get("timeout", 30)
+            ),
+        )
+        adapter = QdrantAdapter("http://qdrant.test")
+        created = adapter.create_collection(
+            db, workspace_id=ws["id"], kb_id=kb["id"], dim=len(records[0].embedding)
+        )
+        assert created["name"].startswith("kb_")
+        assert adapter.upsert(db, records) == len(records)
+        db.commit()
+        hits = adapter.search(db, records[0].embedding, workspace_id=ws["id"], kb_id=kb["id"], k=5)
+        assert hits and hits[0].chunk_id == records[0].chunk_id
+        assert hits[0].metadata["workspace_id"] == ws["id"]
+        info = adapter.info(db, workspace_id=ws["id"], kb_id=kb["id"])
+        assert info["count"] == len(records)
+        assert any(path.endswith("/points") for _m, path in calls)
+        assert any(path.endswith("/points/search") for _m, path in calls)
+    finally:
+        db.close()
+
+
 def test_usage_and_audit(platform):
     client, _s, _app = platform
     _register(client)
