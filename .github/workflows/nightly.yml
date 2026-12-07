@@ -1,0 +1,45 @@
+name: Nightly benchmark
+
+on:
+  schedule:
+    # 03:17 UTC daily (09:17 Asia/Dhaka): off-peak, off the top of the hour.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  benchmark-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v4
+      - name: Install (dev extras)
+        run: uv pip install --system -e ".[dev]"
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: fastembed-bge-small-en-v1.5-v1
+          restore-keys: |
+            fastembed-bge-small-en-v1.5-
+      - name: Full SciFact benchmark (fastembed, 300 queries)
+        run: python -m grounded.cli benchmark scifact --embedder fastembed --out /tmp/bench-full
+      - name: Benchmark regression gate (nDCG@10 tolerance 0.02)
+        run: |
+          python -m grounded.benchmarks.regression \
+            --baseline benchmarks/results/scifact-results.json \
+            --current /tmp/bench-full/scifact-results.json \
+            --tolerance 0.02
+      - name: SQuAD template benchmark (report only, no gate threshold)
+        run: python -m grounded.cli benchmark squad --embedder fastembed --out /tmp/bench-squad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-benchmark-results
+          path: |
+            /tmp/bench-full
+            /tmp/bench-squad
+          retention-days: 30
