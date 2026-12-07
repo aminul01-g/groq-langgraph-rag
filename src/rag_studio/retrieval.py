@@ -57,6 +57,7 @@ class RagOutcome:
     trace: ExecutionTrace | None = None
     grounded: bool = True
     abstain_reason: str | None = None
+    confidence: float = 0.0  # heuristic retrieval-confidence estimate in [0, 1]
 
 
 DEFAULT_CONFIG: dict = {
@@ -805,6 +806,33 @@ def hit_to_dict(hit: InternalHit, filename: str = "") -> dict:
     }
 
 
+def _retrieval_confidence(
+    hits: list[InternalHit], abstained: bool, citations: list[dict], top_k: int
+) -> float:
+    """Heuristic confidence estimate (not a calibrated probability).
+
+    Combines how full the result set is, score spread relative to the top
+    hit, and the share of emitted sentences that passed citation validation.
+    Abstention scales it down sharply. Persisted on the trace for inspection.
+    """
+    if not hits:
+        return 0.05
+    filled = min(1.0, len(hits) / max(1, top_k))
+    top_score = hits[0].score
+    mean_score = sum(h.score for h in hits) / len(hits)
+    ratio = (mean_score / top_score) if top_score > 0 else 0.5
+    ratio = max(0.0, min(1.0, ratio))
+    if citations:
+        supported = sum(1 for c in citations if c.get("supported"))
+        supported_fraction = supported / len(citations)
+    else:
+        supported_fraction = 0.5
+    value = 0.15 + 0.35 * filled + 0.25 * ratio + 0.25 * supported_fraction
+    if abstained:
+        value *= 0.35
+    return round(max(0.05, min(0.97, value)), 3)
+
+
 def run_rag(
     db: Session,
     settings,
@@ -999,6 +1027,25 @@ def run_rag(
         ):
             filenames[doc.id] = doc.filename
     hit_dicts = [hit_to_dict(h, filenames.get(h.row.document_id, "")) for h in kept_hits]
+    confidence = _retrieval_confidence(kept_hits, abstained, citations, int(cfg.get("top_k") or 5))
+    stages.append({"stage": "confidence", "ms": 0.0, "detail": {"confidence": confidence}})
+    trace_params = {
+        k: cfg.get(k)
+        for k in (
+            "strategy",
+            "top_k",
+            "candidates",
+            "rewrite_query",
+            "multi_query",
+            "rerank",
+            "compress_context",
+            "parent_child",
+            "grounded_mode",
+            "similarity_threshold",
+        )
+    }
+    trace_params["confidence"] = confidence
+    trace_params["confidence_kind"] = "heuristic_estimate"
 
     trace = ExecutionTrace(
         workspace_id=workspace_id,
@@ -1011,21 +1058,7 @@ def run_rag(
         provider_id=provider_id,
         model_id=model_row_id,
         model_name=outcome_model_name,
-        params={
-            k: cfg.get(k)
-            for k in (
-                "strategy",
-                "top_k",
-                "candidates",
-                "rewrite_query",
-                "multi_query",
-                "rerank",
-                "compress_context",
-                "parent_child",
-                "grounded_mode",
-                "similarity_threshold",
-            )
-        },
+        params=trace_params,
         hits=hit_dicts,
         context=evidence_text[:20000],
         answer=answer_text,
@@ -1069,6 +1102,7 @@ def run_rag(
         trace=trace,
         grounded=grounded,
         abstain_reason=abstain_reason,
+        confidence=confidence,
     )
 
 

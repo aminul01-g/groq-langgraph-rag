@@ -33,6 +33,13 @@ from rag_studio.deps import (
 )
 from rag_studio.evaluations import import_scifact_baseline
 from rag_studio.ingestion import create_ingestion_job, run_job_by_id
+from rag_studio.insights import (
+    contradiction_scan,
+    discover_topics,
+    knowledge_gaps,
+    research_brief,
+    temporal_coverage,
+)
 from rag_studio.models import (
     ApiKey,
     AuditLog,
@@ -60,6 +67,7 @@ from rag_studio.schemas import (
     DatasetCreate,
     ExperimentCreate,
     GraphExtractRequest,
+    ResearchBriefRequest,
     WebhookCreate,
 )
 from rag_studio.security import encrypt_secret, generate_api_key
@@ -870,3 +878,99 @@ def export_workspace(
             for c in chunks
         ],
     }
+
+
+# ------------------------------------------------------- knowledge intelligence
+
+
+def _kb_guard(db: Session, workspace_id: str, kb_id: str) -> KnowledgeBase:
+    kb = db.get(KnowledgeBase, kb_id)
+    if kb is None or kb.workspace_id != workspace_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "knowledge base not found")
+    return kb
+
+
+@router.get("/workspaces/{workspace_id}/knowledge-bases/{kb_id}/insights/contradictions")
+def get_contradiction_scan(
+    workspace_id: str,
+    kb_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    require_workspace(db, principal, workspace_id, "viewer")
+    _kb_guard(db, workspace_id, kb_id)
+    return contradiction_scan(db, workspace_id, kb_id)
+
+
+@router.get("/workspaces/{workspace_id}/knowledge-bases/{kb_id}/insights/topics")
+def get_topics(
+    workspace_id: str,
+    kb_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    require_workspace(db, principal, workspace_id, "viewer")
+    _kb_guard(db, workspace_id, kb_id)
+    return discover_topics(db, workspace_id, kb_id)
+
+
+@router.get("/workspaces/{workspace_id}/knowledge-bases/{kb_id}/insights/gaps")
+def get_knowledge_gaps(
+    workspace_id: str,
+    kb_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    require_workspace(db, principal, workspace_id, "viewer")
+    _kb_guard(db, workspace_id, kb_id)
+    return knowledge_gaps(db, workspace_id, kb_id)
+
+
+@router.get("/workspaces/{workspace_id}/knowledge-bases/{kb_id}/insights/timeline")
+def get_temporal_coverage(
+    workspace_id: str,
+    kb_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    require_workspace(db, principal, workspace_id, "viewer")
+    _kb_guard(db, workspace_id, kb_id)
+    return temporal_coverage(db, workspace_id, kb_id)
+
+
+@router.post("/workspaces/{workspace_id}/insights/research-brief")
+def post_research_brief(
+    workspace_id: str,
+    payload: ResearchBriefRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    require_workspace(db, principal, workspace_id, "member")
+    require_scope(principal, "write")
+    for kb_id in payload.kb_ids:
+        _kb_guard(db, workspace_id, kb_id)
+    settings = request.app.state.settings
+    try:
+        result = research_brief(
+            db,
+            settings,
+            workspace_id=workspace_id,
+            kb_ids=payload.kb_ids,
+            question=payload.question,
+            model_id=payload.model_id,
+            user_id=principal.user_id,
+        )
+    except ProviderError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    audit(
+        db,
+        action="insights.research_brief",
+        user_id=principal.user_id,
+        workspace_id=workspace_id,
+        resource_type="research_brief",
+        resource_id=result.get("trace_id") or "",
+        metadata={"sources": len(result.get("sources", []))},
+    )
+    db.commit()
+    return result

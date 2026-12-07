@@ -21,6 +21,23 @@ core's own history lives in git log and `docs/adr/`.
   (`docker-compose.platform.yml`: Postgres/pgvector, API, worker, web, optional
   Qdrant profile); CI platform + frontend jobs.
 
+### Added (innovation mission)
+- **Knowledge Intelligence** page + APIs: KB-wide contradiction scan
+  (deterministic evidence map with fragment filtering), topic discovery,
+  knowledge-gap analysis, temporal coverage, and citation-grounded research
+  briefs (`src/rag_studio/insights.py`, `apps/web/src/pages/Insights.tsx`).
+- Labelled heuristic retrieval-confidence on traces and ask/pipeline
+  responses.
+- Innovation documentation set: discovery (34 ideas), catalogue, weighted
+  selection report, market/competitive research, ML decisions, experiments
+  registry, user-simulation log, bugs & fixes register, performance report,
+  innovation progress log, existing-architecture/inventory/debt recon docs.
+
+### Fixed (from live browser use, this mission)
+- Contradiction scan no longer reports URL/headings fragments as conflicting
+  claims (substantive-claim filter + Jaccard ≥ 0.35 surfacing floor).
+- Topic labels no longer lead with pure-numeric TF-IDF terms.
+
 ### Fixed (from live browser use)
 - No-workspace dead-end loop → first-run onboarding screen.
 - Groq `【chunkid】` citations rejected by the validator → bracket normalisation.

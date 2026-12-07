@@ -645,3 +645,150 @@ def test_usage_and_audit(platform):
     audit = client.get(f"/api/v1/workspaces/{ws['id']}/audit-logs")
     assert audit.status_code == 200
     assert any(entry["action"] == "document.uploaded" for entry in audit.json())
+
+
+def _upload_doc(client: TestClient, workspace_id: str, kb_id: str, text: str, filename: str):
+    up = client.post(
+        f"/api/v1/workspaces/{workspace_id}/knowledge-bases/{kb_id}/documents",
+        files={"file": (filename, io.BytesIO(text.encode()), "text/plain")},
+    )
+    assert up.status_code == 202, up.text
+    job = _wait_job(client, workspace_id, up.json()["job"]["id"])
+    assert job["status"] == "completed", job
+    return up.json()["document"]
+
+
+def test_insights_contradictions_topics_timeline_and_gaps(platform):
+    client, _s, _app = platform
+    _register(client)
+    ws = _workspace(client)
+    kb_resp = client.post(
+        f"/api/v1/workspaces/{ws['id']}/knowledge-bases", json={"name": "Insights KB"}
+    )
+    assert kb_resp.status_code == 201, kb_resp.text
+    kb = kb_resp.json()
+    _upload_doc(
+        client,
+        ws["id"],
+        kb["id"],
+        "Treatment X reduced hospital admissions by 12 percent in the 2020 multicentre "
+        "trial enrolling 800 patients with heart failure. Clinicians reported fewer "
+        "emergency visits during follow up.",
+        "trial-a.txt",
+    )
+    _upload_doc(
+        client,
+        ws["id"],
+        kb["id"],
+        "Treatment X reduced hospital admissions by 41 percent in the 2020 multicentre "
+        "trial enrolling 800 patients with heart failure. Clinicians reported fewer "
+        "emergency visits during follow up.",
+        "trial-b.txt",
+    )
+    _upload_doc(
+        client,
+        ws["id"],
+        kb["id"],
+        "In 2020 gardeners planted tomatoes in raised beds. In 2023 gardeners planted "
+        "peppers and cucumbers in raised beds and tomato harvests improved soil "
+        "health in 2023 gardens everywhere across the valley region.",
+        "garden.txt",
+    )
+    _upload_doc(
+        client,
+        ws["id"],
+        kb["id"],
+        "github.com/example-user/sdp400-project\n"
+        "https://example.com/reports/2024-annual-review\n"
+        "www.example.org/team/profiles/aminul01\n"
+        "linkedin.com/in/example-user-400\n",
+        "links.txt",
+    )
+    base = f"/api/v1/workspaces/{ws['id']}/knowledge-bases/{kb['id']}/insights"
+
+    contradictions = client.get(f"{base}/contradictions")
+    assert contradictions.status_code == 200, contradictions.text
+    body = contradictions.json()
+    assert body["stats"]["contradictions"] >= 1
+    assert body["contradictions"], body["stats"]
+    pair_files = {
+        body["contradictions"][0]["left"]["filename"],
+        body["contradictions"][0]["right"]["filename"],
+    }
+    assert pair_files == {"trial-a.txt", "trial-b.txt"}
+    # Regression (found live): URL/fragment lines must never surface as
+    # contradictions — their embedded numbers are not claims.
+    assert body["stats"]["contradictions"] == len(body["contradictions"])
+    assert body["stats"]["fragment_claims_filtered"] >= 1
+    for item in body["contradictions"]:
+        assert "github.com" not in item["left"]["text"]
+        assert "github.com" not in item["right"]["text"]
+
+    topics = client.get(f"{base}/topics")
+    assert topics.status_code == 200, topics.text
+    tbody = topics.json()
+    assert tbody["topics"], tbody
+    assert all(t["label"] and t["terms"] for t in tbody["topics"])
+    assert all(t["representative_chunks"] for t in tbody["topics"])
+
+    timeline = client.get(f"{base}/timeline")
+    assert timeline.status_code == 200, timeline.text
+    tl = timeline.json()
+    years = [row["year"] for row in tl["timeline"]]
+    assert 2020 in years and 2023 in years
+    assert {"from_year": 2021, "to_year": 2022} in tl["coverage_gaps"]
+
+    answered = client.post(
+        f"/api/v1/workspaces/{ws['id']}/rag/ask",
+        json={"kb_id": kb["id"], "query": "What did the trial report about hospital admissions?"},
+    )
+    assert answered.status_code == 200, answered.text
+    assert answered.json()["abstained"] is False
+    answered_confidence = answered.json()["confidence"]
+    assert 0.0 < answered_confidence <= 1.0
+
+    unanswered = client.post(
+        f"/api/v1/workspaces/{ws['id']}/rag/ask",
+        json={"kb_id": kb["id"], "query": "What is the population of the Mars colonies?"},
+    )
+    assert unanswered.status_code == 200, unanswered.text
+    assert unanswered.json()["abstained"] is True
+    assert unanswered.json()["confidence"] < answered_confidence
+
+    gaps = client.get(f"{base}/gaps")
+    assert gaps.status_code == 200, gaps.text
+    gbody = gaps.json()
+    assert any("Mars colonies" in q["question"] for q in gbody["unanswered_questions"]), gbody
+    assert gbody["summary"]["unanswered_topics"] >= 1
+    assert gbody["never_retrieved"]["of_chunks"] >= 1
+
+
+def test_insights_research_brief_and_tenant_isolation(platform):
+    client, _s, app = platform
+    _register(client)
+    ws = _workspace(client)
+    kb, _doc = _make_kb_with_doc(client, ws["id"], DOC_TEXT)
+
+    brief = client.post(
+        f"/api/v1/workspaces/{ws['id']}/insights/research-brief",
+        json={"question": "What is the capital of France?", "kb_ids": [kb["id"]]},
+    )
+    assert brief.status_code == 200, brief.text
+    bbody = brief.json()
+    assert bbody["sources"] == ["notes.txt"]
+    assert bbody["passages"] >= 1
+    assert bbody["evidence_map"]["stats"]["claims"] >= 1
+    assert bbody["brief"]
+
+    other = TestClient(app)
+    _register(other, email="mallory@example.com", name="Mallory")
+    other_ws = _workspace(other)
+    leak = other.get(
+        f"/api/v1/workspaces/{other_ws['id']}/knowledge-bases/{kb['id']}/insights/gaps"
+    )
+    assert leak.status_code == 404, leak.text
+    foreign_brief = other.post(
+        f"/api/v1/workspaces/{other_ws['id']}/insights/research-brief",
+        json={"question": "What is the capital of France?", "kb_ids": [kb["id"]]},
+    )
+    assert foreign_brief.status_code == 404, foreign_brief.text

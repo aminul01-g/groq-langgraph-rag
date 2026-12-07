@@ -227,5 +227,11 @@ class AgentRunRequest(BaseModel):
     max_steps: int = Field(default=12, ge=1, le=30)
 
 
+class ResearchBriefRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=4000)
+    kb_ids: list[str] = Field(min_length=1)
+    model_id: str | None = None
+
+
 class GraphExtractRequest(BaseModel):
     document_ids: list[str] | None = None

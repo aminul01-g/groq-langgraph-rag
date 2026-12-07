@@ -36,3 +36,13 @@ Persistent checkpoint log. Newest entries at the bottom.
 - Node-canvas pipeline editor (component editor shipped; canvas remains future work).
 - Playwright browser E2E in CI.
 - Owner: commit the pre-existing `evidence.py` changes; rotate the Groq key used in live testing.
+
+## 2026-12-07 — Innovation mission: discovery → Knowledge Intelligence → live-user fixes
+- **Project**: groq-langgraph-rag (branch mission/transformation).
+- **Done**: 34 ideas catalogued (INNOVATION_DISCOVERY/IDEA_CATALOG), weighted scoring (IDEA_SELECTION_REPORT, totals computed programmatically), market/competitive research, existing-system recon docs (EXISTING_ARCHITECTURE/FEATURE_INVENTORY/TECHNICAL_DEBT), INNOVATION_ARCHITECTURE, ML_ENGINEERING_DECISIONS, EXPERIMENTS, PERFORMANCE_AND_RELIABILITY, INNOVATION_PROGRESS.
+- **Built**: Knowledge Intelligence suite (`src/rag_studio/insights.py` + 5 endpoints + Insights.tsx page): KB-wide contradiction scan (frozen evidence map + substantive-claim filter + Jaccard ≥0.35 surfacing floor), topic discovery (embedding/lexical leader clustering, TF-IDF labels), knowledge gaps (abstentions/failed/thin/single-source/never-retrieved), temporal coverage+gaps, research briefs; retrieval-confidence heuristic on traces/ask responses.
+- **Live verification (Chromium, 4 personas)**: résumé-KB scan exposed URL-fragment false positives → fixed + regression test + clean rescan (B-101/B-102); fresh UI KB with planted 12%-vs-41% pair detected exactly with citations; timeline gap 2021-2022; real-Groq research brief with disagreement section; gaps reflected a live abstention. Screenshot docs/screenshots/knowledge-intelligence.png.
+- **Verification**: 90 passed / 2 skipped (69 baseline + 21 platform), ruff clean, frontend build OK (289.9kB/gzip 82.1kB), servers running (API :8001 pid 184050, frontend :5173).
+- **Pending**: owner rotates Groq key shared earlier + commits pre-existing evidence.py changes; Docker live pgvector/Qdrant checks (no daemon here); Playwright CI; evidence-gated I-09/I-10 experiments.
+- **Decisions**: surfacing policy lives in platform layer, frozen core untouched; confidence labelled heuristic (I-28 gate); experiments I-09/I-10 parked behind measured benchmarks.
+- **Next**: owner key rotation; Docker stack verification; codify browser journeys as Playwright E2E.

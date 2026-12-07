@@ -159,6 +159,7 @@ def ask_direct(
         else _abstain_text(outcome.abstain_reason),
         "abstained": outcome.abstained,
         "abstain_reason": outcome.abstain_reason,
+        "confidence": outcome.confidence,
         "grounded": outcome.grounded,
         "citations": outcome.citations,
         "hits": outcome.trace.hits if outcome.trace else [],
@@ -753,6 +754,7 @@ def execute_pipeline(
         if not outcome.abstained
         else _abstain_text(outcome.abstain_reason),
         "abstained": outcome.abstained,
+        "confidence": outcome.confidence,
         "citations": outcome.citations,
         "hits": outcome.trace.hits if outcome.trace else [],
         "trace_id": execution.trace_id,

@@ -73,7 +73,14 @@ compare/extract/contradiction/report) with allowlisted tools and traced steps
 source-passage drill-down · API keys with read/write/admin scopes (scope
 denial verified), webhooks (HMAC-signed, recorded deliveries; test endpoint
 implemented), usage dashboard (clearly labelled local estimates), workspace
-export (credentials excluded) · Alembic upgrade/downgrade/upgrade cycle on
+export (credentials excluded) · **Knowledge Intelligence** (innovation mission):
+KB-wide contradiction scan over the deterministic evidence map with chunk-cited
+pairs, embedding/lexical topic discovery, knowledge-gap analysis (abstentions,
+failed docs, thin entities, single-source topics, never-retrieved chunks),
+temporal coverage with named gaps, and citation-grounded research briefs —
+all live-verified in Chromium ·
+labelled heuristic retrieval-confidence on traces and ask/pipeline responses ·
+Alembic upgrade/downgrade/upgrade cycle on
 SQLite · Frontend production build · CI updated (platform extras, frontend
 build job, mission branch trigger).
 
@@ -147,6 +154,8 @@ jobs, `rag/ask`, conversations (+messages/stream/regenerate/export),
 pipeline templates/pipelines/versions/duplicate/execute/executions, traces,
 evaluation datasets/cases/import + experiments (+baseline import/compare/
 export), agents/run, knowledge-bases graph/extract + graph sources,
+knowledge-bases insights (contradictions/topics/gaps/timeline) +
+insights/research-brief,
 api-keys, webhooks (+test/deliveries), usage, audit-logs, workspace export;
 ops at `/healthz`, `/readyz`, `/metrics`. Full shapes: `/docs` (OpenAPI) and
 `docs/rag-studio-api.md`.
@@ -154,14 +163,16 @@ ops at `/healthz`, `/readyz`, `/metrics`. Full shapes: `/docs` (OpenAPI) and
 ## Test results (actual, this environment)
 
 - Baseline before changes: **69 passed, 2 skipped**.
-- Final full suite: **88 passed, 2 skipped** (69 pre-existing + 19 platform
+- Final full suite: **90 passed, 2 skipped** (69 pre-existing + 21 platform
   tests in `tests/test_rag_studio_platform.py` covering auth/reset + refresh
   rotation grace, tenant isolation, encrypted providers, ingestion+chunks+
   cited chat, streaming, duplicate guard, delete-removes-retrievability,
   strict abstention, citation-bracket normalisation, FAISS vector store,
   Qdrant REST contract, graph entity filtering, pipeline execution,
   API-key scopes, measured evaluation + frozen-baseline import, agent+graph,
-  multi-format parsing incl. ZIP, SSRF guard, usage/audit).
+  multi-format parsing incl. ZIP, SSRF guard, usage/audit, and the innovation
+  mission's Knowledge Intelligence suite + retrieval confidence + cross-tenant
+  insights isolation).
 - Ruff: clean on `src` + `tests`. Ruff format: clean except the pre-existing
   uncommitted `tests/test_evidence.py` (user work, left untouched).
 - Mypy (strict, `src/grounded` only per repo config): 4 pre-existing
@@ -170,7 +181,7 @@ ops at `/healthz`, `/readyz`, `/metrics`. Full shapes: `/docs` (OpenAPI) and
 - Coverage gate (CI): grounded coverage **78.47%** (≥60% required) ✓.
 - SciFact smoke (hashing embedder, 25 queries): runs green; hashing numbers
   are a harness property, **not** comparable to the frozen fastembed baseline.
-- Frontend: `npm run build` ✓ (JS ~276 kB / gzip ~79 kB, CSS ~13 kB).
+- Frontend: `npm run build` ✓ (JS 289.9 kB / gzip 82.1 kB, CSS 12.5 kB).
 - Alembic: upgrade/downgrade/upgrade ✓ (29 tables).
 - Docker: `docker compose -f docker-compose.platform.yml config` ✓;
   legacy compose validates once `LEGACY_API_KEY` is set (by design).
@@ -207,6 +218,20 @@ validator, access-token expiry dead-end (now transparent refresh + backend
 rotation grace), agents surfacing the raw `INSUFFICIENT_EVIDENCE` sentinel,
 stale evaluation detail card, Groq capability/model misclassification, and
 citation-badge colouring. Owner advised to rotate the shared Groq key.
+
+### Innovation-mission live verification (Knowledge Intelligence)
+
+34 ideas catalogued/scored (`IDEA_CATALOG`, `IDEA_SELECTION_REPORT`); the
+Knowledge Intelligence suite + retrieval confidence were built and driven in
+Chromium as four personas: résumé-KB contradiction scan exposed URL-fragment
+false positives (fixed in `insights.py`: substantive-claim filter + Jaccard
+≥0.35 floor, regression-tested); a fresh UI-created KB with planted
+conflicting trial documents (12% vs 41%) yielded exactly the planted pair
+with chunk citations, correct topics/timeline (gap 2021–2022), a real-Groq
+research brief with a disagreement section, and a gaps view that reflected a
+live abstention. Full log: `docs/USER_SIMULATION_AND_UX_TESTING.md`,
+`docs/BUGS_AND_FIXES.md` (B-101…B-104). Screenshot:
+`docs/screenshots/knowledge-intelligence.png`.
 
 ## Known limitations / remaining work
 

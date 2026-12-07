@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  Brain,
   Database,
   FlaskConical,
   KeyRound,
@@ -25,6 +26,7 @@ import ChatPage from "./pages/Chat";
 import { PipelinesPage, TracesPage } from "./pages/Pipelines";
 import EvaluationsPage from "./pages/Evaluations";
 import { AgentsPage, GraphPage } from "./pages/AgentsGraph";
+import InsightsPage from "./pages/Insights";
 import PlatformPage from "./pages/Platform";
 
 const NAV = [
@@ -36,6 +38,7 @@ const NAV = [
   { key: "evaluations", label: "Evaluation Laboratory", icon: FlaskConical },
   { key: "agents", label: "Agents", icon: Bot },
   { key: "graph", label: "Knowledge Graph", icon: BookOpen },
+  { key: "insights", label: "Knowledge Intelligence", icon: Brain },
   { key: "traces", label: "Execution Traces", icon: ScrollText },
   { key: "platform", label: "API, Usage & Settings", icon: KeyRound },
 ];
@@ -49,6 +52,7 @@ const PAGE_TITLES: Record<string, string> = {
   evaluations: "Evaluation Laboratory",
   agents: "Agentic Knowledge Assistant",
   graph: "Knowledge Graph",
+  insights: "Knowledge Intelligence",
   traces: "Execution Traces",
   platform: "API, Usage & Settings",
 };
@@ -235,6 +239,8 @@ export default function App() {
             <AgentsPage {...pageProps} />
           ) : page === "graph" ? (
             <GraphPage {...pageProps} />
+          ) : page === "insights" ? (
+            <InsightsPage {...pageProps} />
           ) : page === "traces" ? (
             <TracesPage {...pageProps} />
           ) : (

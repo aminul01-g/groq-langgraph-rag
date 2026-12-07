@@ -39,9 +39,9 @@ docker compose -f docker-compose.platform.yml down
 |---|---|
 | ![Overview](docs/screenshots/overview.png) | ![Chat with Groq](docs/screenshots/chat-groq.png) |
 
-| Knowledge graph — extracted entities/relationships | |
+| Knowledge graph — extracted entities/relationships | Knowledge Intelligence — contradictions, topics, gaps, temporal coverage |
 |---|---|
-| ![Knowledge graph](docs/screenshots/knowledge-graph.png) | |
+| ![Knowledge graph](docs/screenshots/knowledge-graph.png) | ![Knowledge Intelligence](docs/screenshots/knowledge-intelligence.png) |
 
 ### RAG Studio documentation
 
@@ -52,6 +52,7 @@ docker compose -f docker-compose.platform.yml down
 - Delivery report (what's done / partial / not done, with evidence): [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md)
 - Product strategy & technical research: [docs/PRODUCT_STRATEGY.md](docs/PRODUCT_STRATEGY.md) · [docs/TECHNICAL_RESEARCH.md](docs/TECHNICAL_RESEARCH.md)
 - Architecture, security, evaluation methodology, deployment, progress: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SECURITY.md](docs/SECURITY.md) · [docs/EVALUATION_METHODOLOGY.md](docs/EVALUATION_METHODOLOGY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/PROGRESS.md](docs/PROGRESS.md)
+- Innovation mission (discovery → selection → implementation → live testing): [docs/INNOVATION_DISCOVERY.md](docs/INNOVATION_DISCOVERY.md) · [docs/IDEA_CATALOG.md](docs/IDEA_CATALOG.md) · [docs/IDEA_SELECTION_REPORT.md](docs/IDEA_SELECTION_REPORT.md) · [docs/MARKET_RESEARCH.md](docs/MARKET_RESEARCH.md) · [docs/COMPETITIVE_ANALYSIS.md](docs/COMPETITIVE_ANALYSIS.md) · [docs/INNOVATION_ARCHITECTURE.md](docs/INNOVATION_ARCHITECTURE.md) · [docs/ML_ENGINEERING_DECISIONS.md](docs/ML_ENGINEERING_DECISIONS.md) · [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) · [docs/EXISTING_ARCHITECTURE.md](docs/EXISTING_ARCHITECTURE.md) · [docs/TECHNICAL_DEBT.md](docs/TECHNICAL_DEBT.md) · [docs/USER_SIMULATION_AND_UX_TESTING.md](docs/USER_SIMULATION_AND_UX_TESTING.md) · [docs/BUGS_AND_FIXES.md](docs/BUGS_AND_FIXES.md) · [docs/PERFORMANCE_AND_RELIABILITY.md](docs/PERFORMANCE_AND_RELIABILITY.md) · [docs/INNOVATION_PROGRESS.md](docs/INNOVATION_PROGRESS.md)
 
 All configuration is environment-driven — see [.env.example](.env.example) (platform section at the bottom). In production (`APP_ENV=production`) startup refuses to run without `JWT_SECRET` and a valid 32-byte `APP_ENCRYPTION_KEY`.
 
