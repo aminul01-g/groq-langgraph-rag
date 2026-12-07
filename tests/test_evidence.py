@@ -49,7 +49,9 @@ def test_sentence_spans_are_exact_offsets():
 
 
 def test_sentence_spans_respect_line_boundaries():
-    text = "# Heading\n\nA real claim about soil moisture sensors.\nAnother line without punctuation"
+    text = (
+        "# Heading\n\nA real claim about soil moisture sensors.\nAnother line without punctuation"
+    )
     spans = sentence_spans(text)
     pieces = [text[start:end] for start, end in spans]
     assert "# Heading" in pieces
