@@ -1,4 +1,59 @@
-#  RAG Chatbot - Intelligent Document Q&A with Web Search
+#  RAG Studio — provider-agnostic AI knowledge platform
+
+**RAG Studio** (`src/rag_studio/` + `apps/web/`) is the platform built on this repository's measured retrieval core: register, create a workspace, connect your own AI providers (OpenAI, Anthropic, Gemini, Groq, OpenRouter, Ollama, Hugging Face, custom OpenAI-compatible endpoints — keys encrypted at rest), build knowledge bases, ingest documents through background jobs (PDF/DOCX/TXT/Markdown/CSV/JSON/HTML/ZIP/URL), chat with streaming grounded answers and chunk-level citations, inspect execution traces, configure/version RAG pipelines, run measured evaluations, use LangGraph agents and a knowledge graph, and drive everything through the same documented REST API the UI uses.
+
+A workspace created in the UI is seeded with a **keyless mock provider**, so the complete workflow (register → workspace → KB → upload → ask → cite → trace → evaluate) runs with no API keys at all. Add real provider keys whenever you're ready.
+
+### Run RAG Studio locally (no Docker)
+
+```bash
+pip install -e ".[platform,dev]"        # or: uv pip install -e ".[platform,dev]"
+
+# Terminal 1 — API (SQLite by default, tables auto-created; use Alembic for managed upgrades)
+JWT_SECRET=dev-secret APP_ENCRYPTION_KEY=$(python -c "from rag_studio.config import generate_encryption_key; print(generate_encryption_key())") \
+  rag-studio                            # http://localhost:8000  (docs: /docs)
+
+# Terminal 2 — optional worker (the API also processes jobs in-process in local dev)
+rag-studio-worker
+
+# Terminal 3 — web UI
+cd apps/web && npm install && npm run dev   # http://localhost:5173 (proxies /api to :8000)
+```
+
+Database migrations: `DATABASE_URL=… alembic upgrade head` (initial revision is checked in under `migrations/`).
+
+### Run RAG Studio with Docker (PostgreSQL + pgvector)
+
+```bash
+JWT_SECRET=change-me \
+APP_ENCRYPTION_KEY=$(python -c "from rag_studio.config import generate_encryption_key; print(generate_encryption_key())") \
+  docker compose -f docker-compose.platform.yml up -d --build
+# Web UI: http://localhost:8080   API: http://localhost:8000/docs
+# Optional Qdrant: add --profile qdrant
+docker compose -f docker-compose.platform.yml down
+```
+
+### RAG Studio documentation
+
+- Assessment & reuse map: [docs/PROJECT_ASSESSMENT.md](docs/PROJECT_ASSESSMENT.md)
+- Roadmap: [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md)
+- Architecture & security: [docs/rag-studio-architecture.md](docs/rag-studio-architecture.md)
+- API guide: [docs/rag-studio-api.md](docs/rag-studio-api.md) (interactive OpenAPI at `/docs`)
+- Delivery report (what's done / partial / not done, with evidence): [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md)
+
+All configuration is environment-driven — see [.env.example](.env.example) (platform section at the bottom). In production (`APP_ENV=production`) startup refuses to run without `JWT_SECRET` and a valid 32-byte `APP_ENCRYPTION_KEY`.
+
+Tests for the platform (mock provider, no real keys needed):
+
+```bash
+python -m pytest tests/test_rag_studio_platform.py -q
+```
+
+---
+
+## Legacy prototype (below)
+
+The original Groq/LangGraph/Pinecone/Streamlit chatbot remains in `backend/` + `frontend/` as the historical prototype this platform grew out of. It is preserved untouched; new work happens in RAG Studio above. The measured retrieval core described next (`grounded/`) is the foundation RAG Studio reuses.
 
 A sophisticated Retrieval-Augmented Generation (RAG) chatbot built with **LangGraph**, **Groq**, **Pinecone**, and **Streamlit**. Combines document-based knowledge retrieval with real-time web search capabilities for comprehensive answers.
 

@@ -1,0 +1,98 @@
+# RAG Studio platform stack (new; the legacy stack remains in docker-compose.yml).
+#
+# Minimal local start (4 containers: postgres, api, worker, web):
+#   JWT_SECRET=change-me APP_ENCRYPTION_KEY=$(python -c "from rag_studio.config import generate_encryption_key; print(generate_encryption_key())") \
+#     docker compose -f docker-compose.platform.yml up -d --build
+#   Web UI: http://localhost:8080   API docs: http://localhost:8000/docs
+#
+# Optional Qdrant vector store: add `--profile qdrant` and set a knowledge
+# base's vector store to "qdrant" (base URL http://qdrant:6333 inside compose).
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag_dev_only_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-rag_studio}
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - rag_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rag} -d ${POSTGRES_DB:-rag_studio}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [rag-studio-net]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:-rag_dev_only_change_me}@postgres:5432/${POSTGRES_DB:-rag_studio}
+      APP_ENV: ${APP_ENV:-development}
+      JWT_SECRET: ${JWT_SECRET:-rag-studio-compose-dev-secret-change-me}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      RAG_STUDIO_DATA_DIR: /app/data/rag_studio
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - rag_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [rag-studio-net]
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.platform
+    command: ["python", "-m", "rag_studio.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:-rag_dev_only_change_me}@postgres:5432/${POSTGRES_DB:-rag_studio}
+      APP_ENV: ${APP_ENV:-development}
+      JWT_SECRET: ${JWT_SECRET:-rag-studio-compose-dev-secret-change-me}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
+      RAG_STUDIO_DATA_DIR: /app/data/rag_studio
+    volumes:
+      - rag_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks: [rag-studio-net]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [rag-studio-net]
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    profiles: ["qdrant"]
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - rag_qdrant:/qdrant/storage
+    networks: [rag-studio-net]
+
+volumes:
+  rag_pgdata:
+  rag_data:
+  rag_qdrant:
+
+networks:
+  rag-studio-net:
+    driver: bridge
