@@ -79,19 +79,24 @@ build job, mission branch trigger).
 
 ### Partially completed / implemented but not live-verified here
 
-- **Real provider calls** (OpenAI/Groq/OpenRouter/Ollama/HF/Anthropic/Gemini):
-  adapters implemented to each vendor's HTTP shape with normalized errors,
-  but **not exercised against live APIs — no credentials were available in
-  this environment**. Verify with your own keys via *Test connection* first.
+- **Real provider calls**: **Groq live-verified end-to-end** (connection test,
+  model discovery, streaming + non-streaming chat, agent, LLM graph
+  extraction — see Live Groq verification below). OpenAI / Anthropic /
+  Gemini / OpenRouter / Ollama / Hugging Face adapters are implemented to
+  each vendor's HTTP shape with normalized errors and deterministic tests,
+  but **not yet exercised against those live APIs** (no credentials here).
+  Verify each with your own keys via *Test connection* first; rotate any key
+  that was shared in plain text during testing.
 - **pgvector adapter**: implemented (per-KB tables, cosine search, metadata
   filters); exercised only to the "unsupported on SQLite" guard locally.
   The compose stack provides `pgvector/pgvector:pg16`; run the KB with
   `vector_store=pgvector` there for a full check.
-- **Qdrant adapter**: implemented over the REST API; not exercised against a
-  live Qdrant server here (compose profile provided).
-- **FAISS adapter**: implemented behind the optional `faiss-cpu` package,
-  which is not installed in the dev environment (registry reports it
-  unavailable rather than failing silently).
+- **Qdrant adapter**: implemented over the REST API and contract-tested with a
+  mock transport (collection/points/search payloads verified); not yet
+  exercised against a live Qdrant server (compose profile provided, needs a
+  Docker daemon).
+- **FAISS adapter**: implemented, `faiss-cpu` now a platform-extra dependency,
+  and integration-tested (ingest → dense ask with supported citations).
 - **Chroma**: adapter registered as explicitly *unsupported* with guidance —
   not a silent no-op.
 - **Cross-encoder reranking**: activates only if `sentence-transformers` is
@@ -100,9 +105,9 @@ build job, mission branch trigger).
   explicit error (never silent empty success).
 - **Password-reset email delivery**: token API implemented; delivery is the
   deployment's mail channel (token echoed only when `APP_ENV != production`).
-- **Pipeline visual editor**: templates + ordered component configuration
-  (JSON, server-validated) execute for real; there is no drag-and-drop node
-  canvas.
+- **Pipeline visual editor**: templates + a visual component editor (ordered
+  component rows with add/remove/reorder, saved as versions, executed
+  server-side) — there is no free-form drag-and-drop node canvas.
 - **Worker process**: `rag-studio-worker` polling entrypoint implemented on
   the same job functions the API runs in-process (verified via API
   background tasks); the standalone process was not separately soak-tested.
@@ -149,13 +154,14 @@ ops at `/healthz`, `/readyz`, `/metrics`. Full shapes: `/docs` (OpenAPI) and
 ## Test results (actual, this environment)
 
 - Baseline before changes: **69 passed, 2 skipped**.
-- Final full suite: **84 passed, 2 skipped** (69 pre-existing + 15 new
-  platform tests in `tests/test_rag_studio_platform.py` covering auth/reset,
-  tenant isolation, encrypted providers, ingestion+chunks+cited chat,
-  streaming, duplicate guard, delete-removes-retrievability, strict
-  abstention, pipeline execution, API-key scopes, measured evaluation +
-  frozen-baseline import, agent+graph, multi-format parsing incl. ZIP,
-  SSRF guard, usage/audit).
+- Final full suite: **88 passed, 2 skipped** (69 pre-existing + 19 platform
+  tests in `tests/test_rag_studio_platform.py` covering auth/reset + refresh
+  rotation grace, tenant isolation, encrypted providers, ingestion+chunks+
+  cited chat, streaming, duplicate guard, delete-removes-retrievability,
+  strict abstention, citation-bracket normalisation, FAISS vector store,
+  Qdrant REST contract, graph entity filtering, pipeline execution,
+  API-key scopes, measured evaluation + frozen-baseline import, agent+graph,
+  multi-format parsing incl. ZIP, SSRF guard, usage/audit).
 - Ruff: clean on `src` + `tests`. Ruff format: clean except the pre-existing
   uncommitted `tests/test_evidence.py` (user work, left untouched).
 - Mypy (strict, `src/grounded` only per repo config): 4 pre-existing
@@ -164,7 +170,7 @@ ops at `/healthz`, `/readyz`, `/metrics`. Full shapes: `/docs` (OpenAPI) and
 - Coverage gate (CI): grounded coverage **78.47%** (≥60% required) ✓.
 - SciFact smoke (hashing embedder, 25 queries): runs green; hashing numbers
   are a harness property, **not** comparable to the frozen fastembed baseline.
-- Frontend: `npm run build` ✓ (JS 268 kB / gzip 77 kB, CSS 12 kB).
+- Frontend: `npm run build` ✓ (JS ~276 kB / gzip ~79 kB, CSS ~13 kB).
 - Alembic: upgrade/downgrade/upgrade ✓ (29 tables).
 - Docker: `docker compose -f docker-compose.platform.yml config` ✓;
   legacy compose validates once `LEGACY_API_KEY` is set (by design).
@@ -185,6 +191,22 @@ claim) → agent run succeeded via LangGraph (3 traced steps) → usage recorded
 mock generator's topicality gate (now query-coverage based, so short
 questions against long sentences answer correctly while irrelevant questions
 still abstain) and webhook failure-event naming.
+
+### Live Groq verification (same day, real credentials supplied by the owner)
+
+Acting as a user in Chromium against the running stack: added a real Groq
+provider through the UI (connection test: "11 models visible"; key stored
+encrypted, never rendered), registered `openai/gpt-oss-120b` as default chat
+model and local fastembed `bge-small-en-v1.5` for embeddings, created a KB,
+uploaded a document (ingested, chunks inspected), and asked questions —
+Groq answered with validated citations in chat, pipeline execution, a
+completed evaluation experiment, a LangGraph agent run, and LLM knowledge
+graph extraction (16 relationships). Bugs found and fixed during this live
+pass (commit `f4a67b4`): `【chunkid】` citation brackets rejected by the
+validator, access-token expiry dead-end (now transparent refresh + backend
+rotation grace), agents surfacing the raw `INSUFFICIENT_EVIDENCE` sentinel,
+stale evaluation detail card, Groq capability/model misclassification, and
+citation-badge colouring. Owner advised to rotate the shared Groq key.
 
 ## Known limitations / remaining work
 

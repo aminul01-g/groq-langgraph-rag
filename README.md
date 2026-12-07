@@ -33,6 +33,16 @@ APP_ENCRYPTION_KEY=$(python -c "from rag_studio.config import generate_encryptio
 docker compose -f docker-compose.platform.yml down
 ```
 
+### Screenshots (live Groq session)
+
+| Overview — real counts, checklist, recent executions | Grounded chat — Groq answer with validated citations + source panel |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Chat with Groq](docs/screenshots/chat-groq.png) |
+
+| Knowledge graph — extracted entities/relationships | |
+|---|---|
+| ![Knowledge graph](docs/screenshots/knowledge-graph.png) | |
+
 ### RAG Studio documentation
 
 - Assessment & reuse map: [docs/PROJECT_ASSESSMENT.md](docs/PROJECT_ASSESSMENT.md)
@@ -40,6 +50,8 @@ docker compose -f docker-compose.platform.yml down
 - Architecture & security: [docs/rag-studio-architecture.md](docs/rag-studio-architecture.md)
 - API guide: [docs/rag-studio-api.md](docs/rag-studio-api.md) (interactive OpenAPI at `/docs`)
 - Delivery report (what's done / partial / not done, with evidence): [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md)
+- Product strategy & technical research: [docs/PRODUCT_STRATEGY.md](docs/PRODUCT_STRATEGY.md) · [docs/TECHNICAL_RESEARCH.md](docs/TECHNICAL_RESEARCH.md)
+- Architecture, security, evaluation methodology, deployment, progress: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SECURITY.md](docs/SECURITY.md) · [docs/EVALUATION_METHODOLOGY.md](docs/EVALUATION_METHODOLOGY.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/PROGRESS.md](docs/PROGRESS.md)
 
 All configuration is environment-driven — see [.env.example](.env.example) (platform section at the bottom). In production (`APP_ENV=production`) startup refuses to run without `JWT_SECRET` and a valid 32-byte `APP_ENCRYPTION_KEY`.
 
