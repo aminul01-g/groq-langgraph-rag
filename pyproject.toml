@@ -25,6 +25,23 @@ dev = [
   "httpx>=0.27",
   "uvicorn>=0.30",
 ]
+platform = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.8",
+  "httpx>=0.27",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "psycopg[binary]>=3.2",
+  "pgvector>=0.3",
+  "python-multipart>=0.0.9",
+  "pypdf>=5.0",
+  "python-docx>=1.1",
+  "beautifulsoup4>=4.12",
+  "cryptography>=43",
+  "argon2-cffi>=23",
+  "langgraph>=0.2",
+]
 serve = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
@@ -34,9 +51,11 @@ serve = [
 [project.scripts]
 grounded = "grounded.cli:main"
 grounded-serve = "grounded.serving:main"
+rag-studio = "rag_studio.main:run"
+rag-studio-worker = "rag_studio.worker:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/grounded"]
+packages = ["src/grounded", "src/rag_studio"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -51,6 +70,10 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's Depends()/Header() defaults are the framework idiom, not a bug pattern.
+"src/rag_studio/**" = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"
