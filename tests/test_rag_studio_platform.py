@@ -389,6 +389,12 @@ def test_agent_and_graph(platform):
     assert agent.json()["trace_id"]
     assert agent.json()["steps"]
 
+    # Internal agent sub-steps are not listed as top-level traces by default.
+    traces = client.get(f"/api/v1/workspaces/{ws['id']}/traces").json()
+    kinds = {t["kind"] for t in traces}
+    assert "agent" in kinds
+    assert "agent_step" not in kinds
+
     extract = client.post(
         f"/api/v1/workspaces/{ws['id']}/knowledge-bases/{kb['id']}/graph/extract", json={}
     )

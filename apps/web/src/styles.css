@@ -142,6 +142,7 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }
 
 table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data.table-fixed { table-layout: fixed; }
 table.data th, table.data td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 table.data th { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
 .table-wrap { overflow-x: auto; }
@@ -235,6 +236,9 @@ details.json-view summary { cursor: pointer; font-weight: 600; font-size: 13px; 
 details.json-view pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 11px; overflow-x: auto; font-size: 12px; max-height: 360px; overflow-y: auto; }
 .trace-stage { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .graph-svg { width: 100%; height: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.chat-select { flex: 1 1 190px; min-width: 0; }
+.user-chip-text { overflow-wrap: anywhere; }
 .step-list { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
 .step-list .step { border-left: 3px solid var(--accent); padding: 4px 10px; background: var(--surface-2); border-radius: 0 7px 7px 0; }
 .kv { display: grid; grid-template-columns: 150px 1fr; gap: 5px 12px; font-size: 14px; }
@@ -247,6 +251,12 @@ details.json-view pre { background: var(--surface-2); border: 1px solid var(--bo
   .chat-layout { grid-template-columns: 210px minmax(0, 1fr); }
   .chat-layout .sources-col { grid-column: 1 / -1; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Two-up card layouts squeeze tables/forms badly below ~1100px (observed in
+     the browser: clipped columns, tall wrapped rows). Stack instead. */
+  .grid-2 { grid-template-columns: 1fr; }
+  .graph-layout { grid-template-columns: 1fr !important; }
+  .topbar h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .ws-select { min-width: 170px; flex: 0 1 260px; }
 }
 @media (max-width: 820px) {
   .sidebar { width: 74px; flex-basis: 74px; padding: 12px 8px; }

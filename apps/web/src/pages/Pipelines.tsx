@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Copy, Play, Plus, Search, Trash2 } from "lucide-react";
 import { del, get, post } from "../api";
 import { Badge, EmptyState, ErrorBox, Field, Markdown, Modal, Skeleton, useConfirm } from "../components/ui";
-import { fmtDate, type PageProps } from "../types";
+import { fmtDate, fmtDateShort, type PageProps } from "../types";
 
 function JsonView({ data }: { data: any }) {
   return (
@@ -290,7 +290,8 @@ export function TracesPage({ workspaceId }: PageProps) {
             <EmptyState title="No traces yet" hint="Run a chat, pipeline, agent or evaluation and its full trace — retrieval, scores, context and stage timings — will be recorded here." />
           ) : (
             <div className="table-wrap">
-              <table className="data">
+              <table className="data table-fixed">
+                <colgroup><col style={{ width: "42%" }} /><col style={{ width: "22%" }} /><col style={{ width: "20%" }} /><col style={{ width: "16%" }} /></colgroup>
                 <thead><tr><th>Query</th><th>Kind</th><th>Model</th><th>When</th></tr></thead>
                 <tbody>
                   {traces.map((t) => (
@@ -298,7 +299,7 @@ export function TracesPage({ workspaceId }: PageProps) {
                       <td>{t.query.slice(0, 55)}{t.abstained ? <div><Badge tone="warning">abstained</Badge></div> : null}</td>
                       <td><Badge>{t.kind}</Badge></td>
                       <td className="small">{t.model_name || "—"}</td>
-                      <td className="muted small">{fmtDate(t.created_at)}</td>
+                      <td className="muted small">{fmtDateShort(t.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -807,6 +807,11 @@ def list_traces(
     query = db.query(ExecutionTrace).filter(ExecutionTrace.workspace_id == workspace_id)
     if kind:
         query = query.filter(ExecutionTrace.kind == kind)
+    else:
+        # Internal agent sub-steps are implementation detail; the parent agent
+        # trace already links them via its stages. Listing every sub-step as a
+        # top-level execution is confusing (e.g. an "abstained" duplicate).
+        query = query.filter(ExecutionTrace.kind != "agent_step")
     if kb_id:
         query = query.filter(ExecutionTrace.kb_id == kb_id)
     if q:

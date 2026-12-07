@@ -264,15 +264,15 @@ export default function ChatPage({ workspaceId, toast }: PageProps) {
 
         <section className="card" style={{ display: "flex", flexDirection: "column" }}>
           <div className="row-wrap">
-            <select aria-label="Knowledge base" value={settings.kb_id} onChange={(e) => setSettings({ ...settings, kb_id: e.target.value })} style={{ maxWidth: 240 }}>
+            <select className="chat-select" aria-label="Knowledge base" value={settings.kb_id} onChange={(e) => setSettings({ ...settings, kb_id: e.target.value })}>
               <option value="">Select knowledge base…</option>
               {kbs.map((kb) => <option key={kb.id} value={kb.id}>{kb.name}</option>)}
             </select>
-            <select aria-label="Model" value={settings.model_id} onChange={(e) => setSettings({ ...settings, model_id: e.target.value })} style={{ maxWidth: 240 }}>
+            <select className="chat-select" aria-label="Model" value={settings.model_id} onChange={(e) => setSettings({ ...settings, model_id: e.target.value })}>
               <option value="">Default chat model</option>
               {chatModels.map((m) => <option key={m.id} value={m.id}>{m.display_name || m.model_id}</option>)}
             </select>
-            <select aria-label="Pipeline" value={settings.pipeline_id} onChange={(e) => setSettings({ ...settings, pipeline_id: e.target.value })} style={{ maxWidth: 220 }}>
+            <select className="chat-select" aria-label="Pipeline" value={settings.pipeline_id} onChange={(e) => setSettings({ ...settings, pipeline_id: e.target.value })}>
               <option value="">No pipeline (KB config)</option>
               {pipelines.map((p) => <option key={p.id} value={p.id}>{p.name} v{p.current_version}</option>)}
             </select>

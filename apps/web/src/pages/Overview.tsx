@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Circle, Database, KeyRound, MessageSquare, ScrollText } from "lucide-react";
 import { get } from "../api";
 import { Badge, EmptyState, Skeleton, statusTone } from "../components/ui";
-import { fmtDate, type PageProps } from "../types";
+import { fmtDateShort, type PageProps } from "../types";
 
 export default function OverviewPage({ workspaceId, navigate }: PageProps) {
   const [loading, setLoading] = useState(true);
@@ -102,7 +102,8 @@ export default function OverviewPage({ workspaceId, navigate }: PageProps) {
             <EmptyState title="No executions yet" hint="Ask a question in the chat workspace and the full retrieval trace will appear here." action={<button className="btn btn-primary" onClick={() => navigate("chat")}>Open chat</button>} />
           ) : (
             <div className="table-wrap">
-              <table className="data">
+              <table className="data table-fixed">
+                <colgroup><col style={{ width: "44%" }} /><col style={{ width: "22%" }} /><col style={{ width: "20%" }} /><col style={{ width: "14%" }} /></colgroup>
                 <thead><tr><th>Query</th><th>Kind</th><th>Result</th><th>When</th></tr></thead>
                 <tbody>
                   {traces.map((t) => (
@@ -110,7 +111,7 @@ export default function OverviewPage({ workspaceId, navigate }: PageProps) {
                       <td>{t.query.slice(0, 60)}</td>
                       <td><Badge>{t.kind}</Badge></td>
                       <td>{t.abstained ? <Badge tone="warning">abstained</Badge> : <Badge tone="success">answered</Badge>}</td>
-                      <td className="muted small">{fmtDate(t.created_at)}</td>
+                      <td className="muted small">{fmtDateShort(t.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>

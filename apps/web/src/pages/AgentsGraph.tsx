@@ -5,12 +5,12 @@ import { Badge, EmptyState, ErrorBox, Field, Markdown, Skeleton } from "../compo
 import type { PageProps } from "../types";
 
 const TASK_TYPES = [
-  { value: "research", label: "Research assistant", hint: "Plans sub-queries, retrieves per sub-query, then synthesises." },
-  { value: "summarize", label: "Document summarisation", hint: "Summarises the retrieved passages with citations." },
-  { value: "compare", label: "Multi-document comparison", hint: "Contrasts agreements and differences across passages." },
-  { value: "extract", label: "Structured extraction", hint: "Asks for JSON matching the fields described in your prompt." },
-  { value: "contradiction", label: "Contradiction detection", hint: "Builds the deterministic claim/evidence map over retrieved passages." },
-  { value: "report", label: "Research report", hint: "Produces a structured Markdown report from the evidence." },
+  { value: "research", label: "Research", hint: "Plans sub-queries, retrieves per sub-query, then synthesises." },
+  { value: "summarize", label: "Summarise", hint: "Summarises the retrieved passages with citations." },
+  { value: "compare", label: "Compare", hint: "Contrasts agreements and differences across passages." },
+  { value: "extract", label: "Extract (JSON)", hint: "Asks for JSON matching the fields described in your prompt." },
+  { value: "contradiction", label: "Contradictions", hint: "Builds the deterministic claim/evidence map over retrieved passages." },
+  { value: "report", label: "Report", hint: "Produces a structured Markdown report from the evidence." },
 ];
 
 export function AgentsPage({ workspaceId, toast }: PageProps) {
@@ -201,10 +201,14 @@ export function GraphPage({ workspaceId, toast }: PageProps) {
     const positions = new Map<string, { x: number; y: number }>();
     const cx = 420;
     const cy = 210;
-    const radius = Math.max(90, Math.min(175, 60 + nodes.length * 4));
+    // Spread nodes over (almost) the whole viewBox regardless of count —
+    // a radius scaled by node count left small graphs as a tiny cluster in
+    // the middle of a large, mostly-empty canvas.
+    const rx = 335;
+    const ry = 148;
     nodes.forEach((node: any, i: number) => {
       const angle = (i / Math.max(1, nodes.length)) * Math.PI * 2 - Math.PI / 2;
-      positions.set(node.id, { x: cx + radius * Math.cos(angle) * 1.55, y: cy + radius * Math.sin(angle) * 0.82 });
+      positions.set(node.id, { x: cx + rx * Math.cos(angle), y: cy + ry * Math.sin(angle) });
     });
     return positions;
   }, [graph]);
@@ -261,7 +265,7 @@ export function GraphPage({ workspaceId, toast }: PageProps) {
       {(!graph.nodes || graph.nodes.length === 0) ? (
         <EmptyState title="No graph yet" hint="Run extraction to pull entities and relationships out of this knowledge base. With the mock provider a transparent offline heuristic is used; with a chat model, structured LLM extraction runs instead." />
       ) : (
-        <div className="grid" style={{ gridTemplateColumns: "minmax(0, 1fr) 320px", alignItems: "start" }}>
+        <div className="graph-layout">
           <svg className="graph-svg" viewBox="0 0 840 420" role="img" aria-label="Knowledge graph visualisation">
             {(graph.edges || []).map((edge: any) => {
               const a = nodePos(edge.source);

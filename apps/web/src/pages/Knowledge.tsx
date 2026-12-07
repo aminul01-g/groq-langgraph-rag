@@ -269,7 +269,7 @@ export default function KnowledgePage({ workspaceId, toast, navigate }: PageProp
                     <div key={job.id} className="row" style={{ padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
                       <Badge tone={statusTone(job.status)}>{job.status}</Badge>
                       <span className="small">{job.type}{job.stage ? ` · ${job.stage}` : ""}</span>
-                      <span className="muted small">{job.error ? job.error.slice(0, 90) : `${job.stats?.chunks ?? ""} chunks`}</span>
+                      <span className="muted small">{job.error ? job.error.slice(0, 90) : job.stats?.chunks != null ? `${job.stats.chunks} chunk${job.stats.chunks === 1 ? "" : "s"}` : ""}</span>
                     </div>
                   ))}
                 </section>

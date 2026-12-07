@@ -12,6 +12,14 @@ export function fmtDate(value?: string | null): string {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString();
 }
 
+/** Compact timestamp for dense tables: "12/7 1:08 PM". */
+export function fmtDateShort(value?: string | null): string {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString(undefined, { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
 export function fmtBytes(bytes?: number): string {
   if (!bytes) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
