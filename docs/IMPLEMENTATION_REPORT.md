@@ -173,11 +173,12 @@ ops at `/healthz`, `/readyz`, `/metrics`. Full shapes: `/docs` (OpenAPI) and
   multi-format parsing incl. ZIP, SSRF guard, usage/audit, and the innovation
   mission's Knowledge Intelligence suite + retrieval confidence + cross-tenant
   insights isolation).
-- Ruff: clean on `src` + `tests`. Ruff format: clean except the pre-existing
-  uncommitted `tests/test_evidence.py` (user work, left untouched).
-- Mypy (strict, `src/grounded` only per repo config): 4 pre-existing
-  `type-arg` errors on bare `dict` annotations in `evidence.py` `to_dict`
-  methods — unchanged HEAD code, not introduced here; worth a follow-up.
+- Ruff: clean on `src` + `tests`; ruff format clean everywhere (the former
+  `tests/test_evidence.py` nit was formatted when its change was committed).
+- Mypy (strict, `src/grounded` only per repo config): **clean** — the 4
+  historical `type-arg` errors on bare `dict` annotations in `evidence.py`
+  `to_dict` methods were fixed (`dict[str, Any]`) after CI surfaced them on
+  PR #12; annotation-only, no runtime change.
 - Coverage gate (CI): grounded coverage **78.47%** (≥60% required) ✓.
 - SciFact smoke (hashing embedder, 25 queries): runs green; hashing numbers
   are a harness property, **not** comparable to the frozen fastembed baseline.
@@ -237,10 +238,10 @@ live abstention. Full log: `docs/USER_SIMULATION_AND_UX_TESTING.md`,
 
 Real-provider spot-verification with user credentials; pgvector/Qdrant live
 checks via the compose stack; `pip install faiss-cpu` + adapter check;
-Playwright browser E2E; OCR sidecar; SMTP reset delivery; the 4 pre-existing
-mypy `type-arg` errors; committing the pre-existing `evidence.py` changes
-(owner's call — still uncommitted); retiring the legacy Streamlit/backend
-stack after parity soak.
+Playwright browser E2E; OCR sidecar; SMTP reset delivery; retiring the legacy
+Streamlit/backend stack after parity soak. (The former mypy `type-arg`
+errors and the owner's uncommitted `evidence.py` changes are resolved —
+committed and CI-verified.)
 
 ## Exact commands
 

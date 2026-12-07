@@ -31,9 +31,9 @@ python -m mypy                                                 # strict on src/g
 npm --prefix apps/web run build                                # frontend type-check + build
 ```
 
-Note: 4 pre-existing mypy `type-arg` warnings in `src/grounded/evidence.py`
-and one format nit in the owner's uncommitted `tests/test_evidence.py` are
-known and tracked in `docs/IMPLEMENTATION_REPORT.md` — don't add new ones.
+Note: mypy strict and ruff format are clean on the whole tree (the former
+`evidence.py` `type-arg` warnings were fixed) — keep them that way; CI
+enforces both.
 
 ## Conventions
 

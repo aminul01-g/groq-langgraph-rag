@@ -2,13 +2,13 @@
 
 ## Carried from before this mission (unchanged, documented honestly)
 
-1. **mypy strict `type-arg` warnings (4)** on bare `dict` return annotations in
-   `src/grounded/evidence.py` `to_dict` methods. Cosmetic; fix opportunistically
-   with `dict[str, Any]` when that file is next touched for its owner's work.
-2. **Owner's uncommitted changes** to `src/grounded/evidence.py` and
-   `tests/test_evidence.py` exist in the working tree (pre-existing, preserved
-   untouched through both missions; owner to commit separately). One
-   ruff-format nit lives in that uncommitted test file.
+1. ~~**mypy strict `type-arg` warnings (4)**~~ — **resolved**: `to_dict`
+   methods in `src/grounded/evidence.py` now annotate `dict[str, Any]`;
+   `python -m mypy` is clean (18 files). (Surfaced by GitHub CI on PR #12
+   after the format nit below was fixed.)
+2. ~~**Owner's uncommitted changes**~~ — **resolved/committed**: the
+   line-boundary `sentence_spans` change and its test were committed
+   (`bc372c6`), ruff-formatted (`82f5218`), and CI is the verification.
 3. **Legacy demo (`backend/`, Streamlit)** is frozen in place; it shares no
    code with the platform. Deleting it is a product decision, not scheduled.
 4. **In-process rate limiting** (`RateLimiter` in `main.py`) is per-process

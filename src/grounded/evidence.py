@@ -23,6 +23,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import Any
 
 from grounded.text import tokenize
 from grounded.types import Chunk, Hit
@@ -71,7 +72,7 @@ class Claim:
     years: tuple[int, ...]
     tokens: frozenset[str]
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "text": self.text,
             "docId": self.doc_id,
@@ -91,7 +92,7 @@ class ClaimLink:
     overlap: float
     reasons: tuple[str, ...]
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "left": self.left,
             "right": self.right,
@@ -111,7 +112,7 @@ class EvidenceCluster:
     def has_conflict(self) -> bool:
         return any(link.relation == RELATION_CONTRADICTS for link in self.links)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         stance = Counter(link.relation for link in self.links)
         return {
             "label": self.label,
@@ -146,7 +147,7 @@ class EvidenceMap:
             "documents": len({claim.doc_id for claim in self.claims}),
         }
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "query": self.query,
             "claims": [claim.to_dict() for claim in self.claims],
