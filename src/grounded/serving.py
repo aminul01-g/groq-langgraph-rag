@@ -39,6 +39,7 @@ from grounded.embeddings import Embedder
 from grounded.evidence import build_evidence_map
 from grounded.generation import Generator, OpenAICompatibleGenerator, TemplateGenerator
 from grounded.pipeline import GroundedPipeline, build_searcher
+from grounded.tracing import JsonlTracer, summarize_spans
 
 logger = logging.getLogger("grounded.serving")
 
@@ -248,6 +249,7 @@ def create_app(
     rate_limit_per_minute: int = 60,
     timeout_s: float = 30.0,
     cors_origins: tuple[str, ...] = ("*",),
+    tracer: Any = None,
 ) -> FastAPI:
     app = FastAPI(title="grounded-rag", version="0.1.0")
     # Split-host deploys (e.g. Cloudflare Pages UI -> this API) need CORS;
@@ -294,6 +296,12 @@ def create_app(
     async def metrics_endpoint() -> str:
         return metrics.render()
 
+    @app.get("/v1/traces/summary")
+    async def traces_summary() -> dict[str, Any]:
+        if tracer is None:
+            return {"enabled": False}
+        return {"enabled": True, **summarize_spans(tracer.spans())}
+
     @app.post("/ask", response_model=AskResponse)
     async def ask(payload: AskRequest, request: Request) -> Any:
         request_id: str = getattr(request.state, "request_id", uuid.uuid4().hex[:16])
@@ -334,6 +342,8 @@ def create_app(
             latency_s=latency_s,
             answer=answer,
         )
+        if tracer is not None:
+            tracer.record(trace, latency_s=latency_s, request_id=request_id)
         logger.info(
             "ask route=%s abstained=%s latency_ms=%.1f question_chars=%d",
             trace.route,
@@ -452,12 +462,15 @@ def main() -> None:
     pipeline, count = build_pipeline(
         args.corpus, embedder=embedder, generator=make_generator(args.generator)
     )
+    trace_dir = os.environ.get("GROUNDED_TRACE_DIR", "").strip()
+    tracer = JsonlTracer(trace_dir) if trace_dir else None
     app = create_app(
         pipeline,
         chunk_count=count,
         rate_limit_per_minute=args.rate_limit_per_minute,
         timeout_s=args.timeout_s,
         cors_origins=_cors_origins_from_env(),
+        tracer=tracer,
     )
     import uvicorn
 
