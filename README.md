@@ -119,6 +119,52 @@ https://grounded-rag-demo.onrender.com (Render free tier — first request
 after idle may take ~30–60s to wake). Technical case study:
 [docs/case-study.md](docs/case-study.md).
 
+### MCP server — use this RAG from any agent
+
+`grounded-mcp` (`src/grounded/mcp_server.py`) exposes the measured core over the
+Model Context Protocol, so Claude Code / Codex / Cursor / Hermes can call it directly:
+
+| Tool | Returns |
+|---|---|
+| `search_documents(query, k)` | top-k hybrid-retrieval hits with chunk id, doc id, score, preview |
+| `answer_question(question, k)` | grounded answer + sentence-level validated citations, or an explicit abstention — every call writes a trace span |
+| `evaluate_grounding(dataset, limit)` | runs the labelled set and returns answered/abstention/citation-support/F1/latency metrics |
+
+Plus one resource, `corpus://documents`. Offline by default (local ONNX embedder +
+extractive generator); set `GROUNDED_GENERATOR=llm` and `LLM_*` env vars for an LLM generator.
+
+```bash
+pip install -e ".[mcp]"
+grounded-mcp                                   # stdio transport
+python -m grounded.mcp_server --transport streamable-http --port 8765
+```
+
+Verified end-to-end with a real MCP client session over stdio (initialize → list_tools →
+3/3 tools called → resource read). Registered in Hermes as `grounded-rag` (`hermes mcp test grounded-rag` → connected, 3 tools discovered).
+
+### Observability — traces + eval dashboard
+
+- `src/grounded/tracing.py` — one JSONL span per answer (`var/traces/traces-YYYY-MM-DD.jsonl`):
+  route, abstained, latency, per-stage timings, hits, citation support, tokens, cost.
+  Wired into `/ask` (set `GROUNDED_TRACE_DIR`) and the MCP server; `/v1/traces/summary` serves the aggregate.
+- `scripts/run_eval.py` — in-process grounded eval (no HTTP service needed), writes `var/eval_runs/*.json`.
+- `scripts/build_dashboard.py` — renders `docs/EVAL_DASHBOARD.md` + a self-contained `var/dashboard.html`.
+
+Current measured state (2026-12-24, `fastembed` + extractive template, 55 labelled questions —
+40 answerable / 15 unanswerable):
+
+| Metric | Value |
+|---|---:|
+| Answered rate (answerable) | 40.0% |
+| Abstention rate (unanswerable) | 40.0% |
+| Citation support rate | 100.0% |
+| Token F1 | 0.036 |
+| Latency p50 / p95 | 5.2 / 6.2 ms |
+
+The 40% / 40% pair is the same limitation the paper reports at SQuAD scale: retrieval is
+strong, evidence sufficiency is the binding constraint. See [docs/EVAL_DASHBOARD.md](docs/EVAL_DASHBOARD.md)
+for the live table.
+
 ## What this demonstrates
 - Router-based orchestration: a LangGraph agent chooses between document retrieval, web search, or a direct answer.
 - A documented indexing pipeline: PDF extraction, 1,000-character chunks with 200-character overlap, 384-dimensional embeddings, Pinecone storage.
