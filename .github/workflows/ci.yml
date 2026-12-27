@@ -14,8 +14,8 @@ jobs:
         with:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v4
-      - name: Install (dev + platform extras)
-        run: uv pip install --system -e ".[dev,platform]"
+      - name: Install (dev + platform + mcp extras)
+        run: uv pip install --system -e ".[dev,platform,mcp]"
       - name: Lint
         run: uv tool run ruff check src tests
       - name: Format check

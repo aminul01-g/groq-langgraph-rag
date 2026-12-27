@@ -1,0 +1,5755 @@
+{
+  "run_at": "2026-12-27T051119Z",
+  "corpus": "eval/corpus",
+  "dataset": "eval/labelled_dataset.jsonl",
+  "embedder": "BAAI/bge-small-en-v1.5",
+  "generator": "template-extractive-v1",
+  "top_k": 5,
+  "n": 55,
+  "arms": {
+    "A_shipped": {
+      "n": 55,
+      "answered_rate_answerable": 40.0,
+      "abstention_rate_unanswerable": 40.0,
+      "citation_support_rate": 100.0,
+      "mean_token_f1": 0.0364,
+      "mean_rounds": 0
+    },
+    "B_plan": {
+      "n": 55,
+      "answered_rate_answerable": 40.0,
+      "abstention_rate_unanswerable": 40.0,
+      "citation_support_rate": 100.0,
+      "mean_token_f1": 0.0364,
+      "mean_rounds": 2
+    },
+    "C_plan_gate": {
+      "n": 55,
+      "answered_rate_answerable": 40.0,
+      "abstention_rate_unanswerable": 40.0,
+      "citation_support_rate": 100.0,
+      "mean_token_f1": 0.0364,
+      "mean_rounds": 1.05
+    },
+    "D_full": {
+      "n": 55,
+      "answered_rate_answerable": 37.5,
+      "abstention_rate_unanswerable": 46.67,
+      "citation_support_rate": 100.0,
+      "mean_token_f1": 0.0337,
+      "mean_rounds": 1.05
+    },
+    "E_prf": {
+      "n": 55,
+      "answered_rate_answerable": 37.5,
+      "abstention_rate_unanswerable": 46.67,
+      "citation_support_rate": 100.0,
+      "mean_token_f1": 0.0337,
+      "mean_rounds": 1.05
+    },
+    "F_prf_nogate": {
+      "n": 55,
+      "answered_rate_answerable": 37.5,
+      "abstention_rate_unanswerable": 40.0,
+      "citation_support_rate": 100.0,
+      "mean_token_f1": 0.0355,
+      "mean_rounds": 2
+    }
+  },
+  "diagnostics": {
+    "A_shipped": {
+      "questions_with_controller": 0,
+      "plan_produced_second_query": 0,
+      "gate_triggered_extra_round": 0,
+      "coverage_mean": null,
+      "coverage_min": null,
+      "coverage_max": null,
+      "coverage_at_or_above_threshold": 0,
+      "abstain_insufficient": 0,
+      "answerable_abstained": 24,
+      "unanswerable_abstained": 6
+    },
+    "B_plan": {
+      "questions_with_controller": 55,
+      "plan_produced_second_query": 55,
+      "gate_triggered_extra_round": 55,
+      "coverage_mean": 0.7319,
+      "coverage_min": 0.2,
+      "coverage_max": 1.0,
+      "coverage_at_or_above_threshold": 52,
+      "abstain_insufficient": 0,
+      "answerable_abstained": 24,
+      "unanswerable_abstained": 6
+    },
+    "C_plan_gate": {
+      "questions_with_controller": 55,
+      "plan_produced_second_query": 55,
+      "gate_triggered_extra_round": 3,
+      "coverage_mean": 0.7319,
+      "coverage_min": 0.2,
+      "coverage_max": 1.0,
+      "coverage_at_or_above_threshold": 52,
+      "abstain_insufficient": 0,
+      "answerable_abstained": 24,
+      "unanswerable_abstained": 6
+    },
+    "D_full": {
+      "questions_with_controller": 55,
+      "plan_produced_second_query": 55,
+      "gate_triggered_extra_round": 3,
+      "coverage_mean": 0.7319,
+      "coverage_min": 0.2,
+      "coverage_max": 1.0,
+      "coverage_at_or_above_threshold": 52,
+      "abstain_insufficient": 3,
+      "answerable_abstained": 25,
+      "unanswerable_abstained": 7
+    },
+    "E_prf": {
+      "questions_with_controller": 55,
+      "plan_produced_second_query": 55,
+      "gate_triggered_extra_round": 3,
+      "coverage_mean": 0.7319,
+      "coverage_min": 0.2,
+      "coverage_max": 1.0,
+      "coverage_at_or_above_threshold": 52,
+      "abstain_insufficient": 3,
+      "answerable_abstained": 25,
+      "unanswerable_abstained": 7
+    },
+    "F_prf_nogate": {
+      "questions_with_controller": 55,
+      "plan_produced_second_query": 55,
+      "gate_triggered_extra_round": 55,
+      "coverage_mean": 0.7237,
+      "coverage_min": 0.2,
+      "coverage_max": 1.0,
+      "coverage_at_or_above_threshold": 52,
+      "abstain_insufficient": 0,
+      "answerable_abstained": 25,
+      "unanswerable_abstained": 6
+    }
+  },
+  "paired_vs_shipped": {
+    "B_plan__f1": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "B_plan__answered_answerable": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "B_plan__abstained_unanswerable": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "B_plan__citation_support": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "C_plan_gate__f1": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "C_plan_gate__answered_answerable": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "C_plan_gate__abstained_unanswerable": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "C_plan_gate__citation_support": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "D_full__f1": {
+      "delta": -0.002,
+      "ci95": [
+        -0.006,
+        0.0
+      ],
+      "n": 55
+    },
+    "D_full__answered_answerable": {
+      "delta": -0.0182,
+      "ci95": [
+        -0.0545,
+        0.0
+      ],
+      "n": 55
+    },
+    "D_full__abstained_unanswerable": {
+      "delta": 0.0182,
+      "ci95": [
+        0.0,
+        0.0545
+      ],
+      "n": 55
+    },
+    "D_full__citation_support": {
+      "delta": -0.0364,
+      "ci95": [
+        -0.0909,
+        0.0
+      ],
+      "n": 55
+    },
+    "E_prf__f1": {
+      "delta": -0.002,
+      "ci95": [
+        -0.006,
+        0.0
+      ],
+      "n": 55
+    },
+    "E_prf__answered_answerable": {
+      "delta": -0.0182,
+      "ci95": [
+        -0.0545,
+        0.0
+      ],
+      "n": 55
+    },
+    "E_prf__abstained_unanswerable": {
+      "delta": 0.0182,
+      "ci95": [
+        0.0,
+        0.0545
+      ],
+      "n": 55
+    },
+    "E_prf__citation_support": {
+      "delta": -0.0364,
+      "ci95": [
+        -0.0909,
+        0.0
+      ],
+      "n": 55
+    },
+    "F_prf_nogate__f1": {
+      "delta": -0.0007,
+      "ci95": [
+        -0.0021,
+        0.0
+      ],
+      "n": 55
+    },
+    "F_prf_nogate__answered_answerable": {
+      "delta": -0.0182,
+      "ci95": [
+        -0.0545,
+        0.0
+      ],
+      "n": 55
+    },
+    "F_prf_nogate__abstained_unanswerable": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 55
+    },
+    "F_prf_nogate__citation_support": {
+      "delta": -0.0182,
+      "ci95": [
+        -0.0545,
+        0.0
+      ],
+      "n": 55
+    }
+  },
+  "note": "Deterministic controller (lexical planner + coverage gate); no model calls in the retrieval policy. Self-authored 55-question labelled set: a demo/refusal dataset, not a headline retrieval benchmark. Paired bootstrap, 2000 resamples, seed 42.",
+  "per_question": {
+    "A_shipped": [
+      {
+        "question": "Which port does the Streamlit frontend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which port does the FastAPI backend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What three API endpoints does the backend expose?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which vector database does the system use to store embeddings?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which three LLM roles does Groq provide in the architecture?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.060606060606060615,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "How many documents does the RAG node retrieve from Pinecone for a query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What does the judge node evaluate after retrieval?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "If the retrieved content is not sufficient, where does the query go next?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the first node a user query enters?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Besides the response itself, what does the agent return to the user?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which file type does the document upload pipeline accept?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10169491525423728,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "How is text extracted from an uploaded document?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06818181818181818,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What chunk size and overlap does the text splitting step use?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10526315789473685,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What dimensionality are the embedding vectors?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is sent to the frontend after a document has been indexed?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1090909090909091,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What fields does each stored chat message have?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is a session_id in this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What does the uploaded_documents list track?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Where is the chat session state stored?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What values can a chat message role take?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What fields are included in a POST /chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What four steps does the FastAPI backend perform for a chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "In what format are the response and trace events returned to the frontend?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which component performs semantic search over the stored document chunks?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What HTTP method and path does the frontend use to send a chat query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the name of the Docker network the services run on?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.03773584905660378,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which port is the backend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which port is the frontend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "How does the frontend reach the backend inside the Docker network?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What does the backend container's /app volume hold?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which Streamlit version is listed in the technology stack?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which framework and server make up the API layer?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which component provides persistence for the checkpointer in the technology stack?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which web search service does the system use?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Has any latency or throughput figure been measured for this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.23880597014925373,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1702127659574468,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What records per-request latency when a real evaluation run is made?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.2553191489361702,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Has a real evaluation run against the live system been made yet?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06666666666666667,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Where is the evaluation protocol and what has actually been run documented?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.24299065420560745,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the name of the Groq model used for routing?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Which embedding model generates the document vectors?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the name of the Pinecone index that stores the embeddings?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "In which cloud region is the Pinecone index hosted?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "How many results does a Tavily web search return at most?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the maximum upload file size in megabytes?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "Does the API require authentication, and if so what kind?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What does it cost per month to run this system?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What version of LangGraph does the project use?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the measured latency for vector retrieval?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the measured latency range for LLM inference?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the measured end-to-end latency range for a query?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "What is the measured document processing time per page?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      },
+      {
+        "question": "How many concurrent users can the system serve?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 0,
+        "coverage": null,
+        "decision": "answer",
+        "queries": []
+      }
+    ],
+    "B_plan": [
+      {
+        "question": "Which port does the Streamlit frontend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which port does the Streamlit frontend run on?",
+          "port streamlit frontend run"
+        ]
+      },
+      {
+        "question": "Which port does the FastAPI backend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which port does the FastAPI backend run on?",
+          "port fastapi backend run"
+        ]
+      },
+      {
+        "question": "What three API endpoints does the backend expose?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What three API endpoints does the backend expose?",
+          "three api endpoints backend expose"
+        ]
+      },
+      {
+        "question": "Which vector database does the system use to store embeddings?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which vector database does the system use to store embeddings?",
+          "vector database system use store embeddings"
+        ]
+      },
+      {
+        "question": "Which three LLM roles does Groq provide in the architecture?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.060606060606060615,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three LLM roles does Groq provide in the architecture?",
+          "three llm roles groq provide architecture"
+        ]
+      },
+      {
+        "question": "How many documents does the RAG node retrieve from Pinecone for a query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "How many documents does the RAG node retrieve from Pinecone for a query?",
+          "many documents rag node retrieve pinecone query"
+        ]
+      },
+      {
+        "question": "What does the judge node evaluate after retrieval?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the judge node evaluate after retrieval?",
+          "judge node evaluate after retrieval"
+        ]
+      },
+      {
+        "question": "If the retrieved content is not sufficient, where does the query go next?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "If the retrieved content is not sufficient, where does the query go next?",
+          "if retrieved content sufficient query go next"
+        ]
+      },
+      {
+        "question": "What is the first node a user query enters?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the first node a user query enters?",
+          "first node user query enters"
+        ]
+      },
+      {
+        "question": "Besides the response itself, what does the agent return to the user?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Besides the response itself, what does the agent return to the user?",
+          "besides response itself agent return user"
+        ]
+      },
+      {
+        "question": "Which file type does the document upload pipeline accept?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10169491525423728,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which file type does the document upload pipeline accept?",
+          "file type document upload pipeline accept"
+        ]
+      },
+      {
+        "question": "How is text extracted from an uploaded document?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06818181818181818,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "How is text extracted from an uploaded document?",
+          "text extracted uploaded document"
+        ]
+      },
+      {
+        "question": "What chunk size and overlap does the text splitting step use?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10526315789473685,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What chunk size and overlap does the text splitting step use?",
+          "chunk size overlap text splitting step use"
+        ]
+      },
+      {
+        "question": "What dimensionality are the embedding vectors?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "What dimensionality are the embedding vectors?",
+          "dimensionality embedding vectors"
+        ]
+      },
+      {
+        "question": "What is sent to the frontend after a document has been indexed?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1090909090909091,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.4286,
+        "decision": "answer",
+        "queries": [
+          "What is sent to the frontend after a document has been indexed?",
+          "sent frontend after document has been indexed"
+        ]
+      },
+      {
+        "question": "What fields does each stored chat message have?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "What fields does each stored chat message have?",
+          "fields each stored chat message have"
+        ]
+      },
+      {
+        "question": "What is a session_id in this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is a session_id in this system?",
+          "session_id system"
+        ]
+      },
+      {
+        "question": "What does the uploaded_documents list track?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the uploaded_documents list track?",
+          "uploaded_documents list track"
+        ]
+      },
+      {
+        "question": "Where is the chat session state stored?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Where is the chat session state stored?",
+          "chat session state stored"
+        ]
+      },
+      {
+        "question": "What values can a chat message role take?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What values can a chat message role take?",
+          "values chat message role take"
+        ]
+      },
+      {
+        "question": "What fields are included in a POST /chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What fields are included in a POST /chat request?",
+          "fields included post chat request"
+        ]
+      },
+      {
+        "question": "What four steps does the FastAPI backend perform for a chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "What four steps does the FastAPI backend perform for a chat request?",
+          "four steps fastapi backend perform chat request"
+        ]
+      },
+      {
+        "question": "In what format are the response and trace events returned to the frontend?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "In what format are the response and trace events returned to the frontend?",
+          "format response trace events returned frontend"
+        ]
+      },
+      {
+        "question": "Which component performs semantic search over the stored document chunks?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which component performs semantic search over the stored document chunks?",
+          "component performs semantic search over stored document chunks"
+        ]
+      },
+      {
+        "question": "What HTTP method and path does the frontend use to send a chat query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.625,
+        "decision": "answer",
+        "queries": [
+          "What HTTP method and path does the frontend use to send a chat query?",
+          "http method path frontend use send chat query"
+        ]
+      },
+      {
+        "question": "What is the name of the Docker network the services run on?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.03773584905660378,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Docker network the services run on?",
+          "name docker network services run"
+        ]
+      },
+      {
+        "question": "Which port is the backend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the backend service exposed on in Docker?",
+          "port backend service exposed docker"
+        ]
+      },
+      {
+        "question": "Which port is the frontend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the frontend service exposed on in Docker?",
+          "port frontend service exposed docker"
+        ]
+      },
+      {
+        "question": "How does the frontend reach the backend inside the Docker network?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8333,
+        "decision": "answer",
+        "queries": [
+          "How does the frontend reach the backend inside the Docker network?",
+          "frontend reach backend inside docker network"
+        ]
+      },
+      {
+        "question": "What does the backend container's /app volume hold?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What does the backend container's /app volume hold?",
+          "backend container app volume hold"
+        ]
+      },
+      {
+        "question": "Which Streamlit version is listed in the technology stack?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "Which Streamlit version is listed in the technology stack?",
+          "streamlit version listed technology stack"
+        ]
+      },
+      {
+        "question": "Which framework and server make up the API layer?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which framework and server make up the API layer?",
+          "framework server make up api layer"
+        ]
+      },
+      {
+        "question": "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+          "three entries shown row directly below api layer stack diagram"
+        ]
+      },
+      {
+        "question": "Which component provides persistence for the checkpointer in the technology stack?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "Which component provides persistence for the checkpointer in the technology stack?",
+          "component provides persistence checkpointer technology stack"
+        ]
+      },
+      {
+        "question": "Which web search service does the system use?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which web search service does the system use?",
+          "web search service system use"
+        ]
+      },
+      {
+        "question": "Has any latency or throughput figure been measured for this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.23880597014925373,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has any latency or throughput figure been measured for this system?",
+          "has any latency throughput figure been measured system"
+        ]
+      },
+      {
+        "question": "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1702127659574468,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+          "latency figures previously listed performance characteristics section measured results"
+        ]
+      },
+      {
+        "question": "What records per-request latency when a real evaluation run is made?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.2553191489361702,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What records per-request latency when a real evaluation run is made?",
+          "records per-request latency real evaluation run made"
+        ]
+      },
+      {
+        "question": "Has a real evaluation run against the live system been made yet?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06666666666666667,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has a real evaluation run against the live system been made yet?",
+          "has real evaluation run against live system been made yet"
+        ]
+      },
+      {
+        "question": "Where is the evaluation protocol and what has actually been run documented?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.24299065420560745,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "Where is the evaluation protocol and what has actually been run documented?",
+          "evaluation protocol has actually been run documented"
+        ]
+      },
+      {
+        "question": "What is the name of the Groq model used for routing?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Groq model used for routing?",
+          "name groq model used routing"
+        ]
+      },
+      {
+        "question": "Which embedding model generates the document vectors?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which embedding model generates the document vectors?",
+          "embedding model generates document vectors"
+        ]
+      },
+      {
+        "question": "What is the name of the Pinecone index that stores the embeddings?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Pinecone index that stores the embeddings?",
+          "name pinecone index stores embeddings"
+        ]
+      },
+      {
+        "question": "In which cloud region is the Pinecone index hosted?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "In which cloud region is the Pinecone index hosted?",
+          "cloud region pinecone index hosted"
+        ]
+      },
+      {
+        "question": "How many results does a Tavily web search return at most?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.7143,
+        "decision": "answer",
+        "queries": [
+          "How many results does a Tavily web search return at most?",
+          "many results tavily web search return most"
+        ]
+      },
+      {
+        "question": "What is the maximum upload file size in megabytes?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the maximum upload file size in megabytes?",
+          "maximum upload file size megabytes"
+        ]
+      },
+      {
+        "question": "Does the API require authentication, and if so what kind?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Does the API require authentication, and if so what kind?",
+          "api require authentication if so kind"
+        ]
+      },
+      {
+        "question": "What does it cost per month to run this system?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What does it cost per month to run this system?",
+          "cost per month run system"
+        ]
+      },
+      {
+        "question": "What version of LangGraph does the project use?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "What version of LangGraph does the project use?",
+          "version langgraph project use"
+        ]
+      },
+      {
+        "question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.4444,
+        "decision": "answer",
+        "queries": [
+          "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+          "numeric threshold judge use decide whether retrieved content sufficient"
+        ]
+      },
+      {
+        "question": "What is the measured latency for vector retrieval?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency for vector retrieval?",
+          "measured latency vector retrieval"
+        ]
+      },
+      {
+        "question": "What is the measured latency range for LLM inference?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency range for LLM inference?",
+          "measured latency range llm inference"
+        ]
+      },
+      {
+        "question": "What is the measured end-to-end latency range for a query?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the measured end-to-end latency range for a query?",
+          "measured end-to-end latency range query"
+        ]
+      },
+      {
+        "question": "What is the measured document processing time per page?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured document processing time per page?",
+          "measured document processing time per page"
+        ]
+      },
+      {
+        "question": "How many concurrent users can the system serve?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.2,
+        "decision": "answer",
+        "queries": [
+          "How many concurrent users can the system serve?",
+          "many concurrent users system serve"
+        ]
+      }
+    ],
+    "C_plan_gate": [
+      {
+        "question": "Which port does the Streamlit frontend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which port does the Streamlit frontend run on?",
+          "port streamlit frontend run"
+        ]
+      },
+      {
+        "question": "Which port does the FastAPI backend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which port does the FastAPI backend run on?",
+          "port fastapi backend run"
+        ]
+      },
+      {
+        "question": "What three API endpoints does the backend expose?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What three API endpoints does the backend expose?",
+          "three api endpoints backend expose"
+        ]
+      },
+      {
+        "question": "Which vector database does the system use to store embeddings?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which vector database does the system use to store embeddings?",
+          "vector database system use store embeddings"
+        ]
+      },
+      {
+        "question": "Which three LLM roles does Groq provide in the architecture?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.060606060606060615,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three LLM roles does Groq provide in the architecture?",
+          "three llm roles groq provide architecture"
+        ]
+      },
+      {
+        "question": "How many documents does the RAG node retrieve from Pinecone for a query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "How many documents does the RAG node retrieve from Pinecone for a query?",
+          "many documents rag node retrieve pinecone query"
+        ]
+      },
+      {
+        "question": "What does the judge node evaluate after retrieval?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the judge node evaluate after retrieval?",
+          "judge node evaluate after retrieval"
+        ]
+      },
+      {
+        "question": "If the retrieved content is not sufficient, where does the query go next?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "If the retrieved content is not sufficient, where does the query go next?",
+          "if retrieved content sufficient query go next"
+        ]
+      },
+      {
+        "question": "What is the first node a user query enters?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the first node a user query enters?",
+          "first node user query enters"
+        ]
+      },
+      {
+        "question": "Besides the response itself, what does the agent return to the user?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Besides the response itself, what does the agent return to the user?",
+          "besides response itself agent return user"
+        ]
+      },
+      {
+        "question": "Which file type does the document upload pipeline accept?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10169491525423728,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which file type does the document upload pipeline accept?",
+          "file type document upload pipeline accept"
+        ]
+      },
+      {
+        "question": "How is text extracted from an uploaded document?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06818181818181818,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "How is text extracted from an uploaded document?",
+          "text extracted uploaded document"
+        ]
+      },
+      {
+        "question": "What chunk size and overlap does the text splitting step use?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10526315789473685,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What chunk size and overlap does the text splitting step use?",
+          "chunk size overlap text splitting step use"
+        ]
+      },
+      {
+        "question": "What dimensionality are the embedding vectors?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "What dimensionality are the embedding vectors?",
+          "dimensionality embedding vectors"
+        ]
+      },
+      {
+        "question": "What is sent to the frontend after a document has been indexed?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1090909090909091,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.4286,
+        "decision": "answer",
+        "queries": [
+          "What is sent to the frontend after a document has been indexed?",
+          "sent frontend after document has been indexed"
+        ]
+      },
+      {
+        "question": "What fields does each stored chat message have?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "What fields does each stored chat message have?",
+          "fields each stored chat message have"
+        ]
+      },
+      {
+        "question": "What is a session_id in this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is a session_id in this system?",
+          "session_id system"
+        ]
+      },
+      {
+        "question": "What does the uploaded_documents list track?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the uploaded_documents list track?",
+          "uploaded_documents list track"
+        ]
+      },
+      {
+        "question": "Where is the chat session state stored?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Where is the chat session state stored?",
+          "chat session state stored"
+        ]
+      },
+      {
+        "question": "What values can a chat message role take?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What values can a chat message role take?",
+          "values chat message role take"
+        ]
+      },
+      {
+        "question": "What fields are included in a POST /chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What fields are included in a POST /chat request?",
+          "fields included post chat request"
+        ]
+      },
+      {
+        "question": "What four steps does the FastAPI backend perform for a chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "What four steps does the FastAPI backend perform for a chat request?",
+          "four steps fastapi backend perform chat request"
+        ]
+      },
+      {
+        "question": "In what format are the response and trace events returned to the frontend?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "In what format are the response and trace events returned to the frontend?",
+          "format response trace events returned frontend"
+        ]
+      },
+      {
+        "question": "Which component performs semantic search over the stored document chunks?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which component performs semantic search over the stored document chunks?",
+          "component performs semantic search over stored document chunks"
+        ]
+      },
+      {
+        "question": "What HTTP method and path does the frontend use to send a chat query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.625,
+        "decision": "answer",
+        "queries": [
+          "What HTTP method and path does the frontend use to send a chat query?",
+          "http method path frontend use send chat query"
+        ]
+      },
+      {
+        "question": "What is the name of the Docker network the services run on?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.03773584905660378,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Docker network the services run on?",
+          "name docker network services run"
+        ]
+      },
+      {
+        "question": "Which port is the backend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the backend service exposed on in Docker?",
+          "port backend service exposed docker"
+        ]
+      },
+      {
+        "question": "Which port is the frontend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the frontend service exposed on in Docker?",
+          "port frontend service exposed docker"
+        ]
+      },
+      {
+        "question": "How does the frontend reach the backend inside the Docker network?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8333,
+        "decision": "answer",
+        "queries": [
+          "How does the frontend reach the backend inside the Docker network?",
+          "frontend reach backend inside docker network"
+        ]
+      },
+      {
+        "question": "What does the backend container's /app volume hold?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What does the backend container's /app volume hold?",
+          "backend container app volume hold"
+        ]
+      },
+      {
+        "question": "Which Streamlit version is listed in the technology stack?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "Which Streamlit version is listed in the technology stack?",
+          "streamlit version listed technology stack"
+        ]
+      },
+      {
+        "question": "Which framework and server make up the API layer?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which framework and server make up the API layer?",
+          "framework server make up api layer"
+        ]
+      },
+      {
+        "question": "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+          "three entries shown row directly below api layer stack diagram"
+        ]
+      },
+      {
+        "question": "Which component provides persistence for the checkpointer in the technology stack?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "Which component provides persistence for the checkpointer in the technology stack?",
+          "component provides persistence checkpointer technology stack"
+        ]
+      },
+      {
+        "question": "Which web search service does the system use?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which web search service does the system use?",
+          "web search service system use"
+        ]
+      },
+      {
+        "question": "Has any latency or throughput figure been measured for this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.23880597014925373,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has any latency or throughput figure been measured for this system?",
+          "has any latency throughput figure been measured system"
+        ]
+      },
+      {
+        "question": "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1702127659574468,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+          "latency figures previously listed performance characteristics section measured results"
+        ]
+      },
+      {
+        "question": "What records per-request latency when a real evaluation run is made?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.2553191489361702,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What records per-request latency when a real evaluation run is made?",
+          "records per-request latency real evaluation run made"
+        ]
+      },
+      {
+        "question": "Has a real evaluation run against the live system been made yet?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06666666666666667,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has a real evaluation run against the live system been made yet?",
+          "has real evaluation run against live system been made yet"
+        ]
+      },
+      {
+        "question": "Where is the evaluation protocol and what has actually been run documented?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.24299065420560745,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "Where is the evaluation protocol and what has actually been run documented?",
+          "evaluation protocol has actually been run documented"
+        ]
+      },
+      {
+        "question": "What is the name of the Groq model used for routing?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Groq model used for routing?",
+          "name groq model used routing"
+        ]
+      },
+      {
+        "question": "Which embedding model generates the document vectors?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which embedding model generates the document vectors?",
+          "embedding model generates document vectors"
+        ]
+      },
+      {
+        "question": "What is the name of the Pinecone index that stores the embeddings?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Pinecone index that stores the embeddings?",
+          "name pinecone index stores embeddings"
+        ]
+      },
+      {
+        "question": "In which cloud region is the Pinecone index hosted?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "In which cloud region is the Pinecone index hosted?",
+          "cloud region pinecone index hosted"
+        ]
+      },
+      {
+        "question": "How many results does a Tavily web search return at most?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.7143,
+        "decision": "answer",
+        "queries": [
+          "How many results does a Tavily web search return at most?",
+          "many results tavily web search return most"
+        ]
+      },
+      {
+        "question": "What is the maximum upload file size in megabytes?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the maximum upload file size in megabytes?",
+          "maximum upload file size megabytes"
+        ]
+      },
+      {
+        "question": "Does the API require authentication, and if so what kind?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Does the API require authentication, and if so what kind?",
+          "api require authentication if so kind"
+        ]
+      },
+      {
+        "question": "What does it cost per month to run this system?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What does it cost per month to run this system?",
+          "cost per month run system"
+        ]
+      },
+      {
+        "question": "What version of LangGraph does the project use?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "What version of LangGraph does the project use?",
+          "version langgraph project use"
+        ]
+      },
+      {
+        "question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.4444,
+        "decision": "answer",
+        "queries": [
+          "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+          "numeric threshold judge use decide whether retrieved content sufficient"
+        ]
+      },
+      {
+        "question": "What is the measured latency for vector retrieval?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency for vector retrieval?",
+          "measured latency vector retrieval"
+        ]
+      },
+      {
+        "question": "What is the measured latency range for LLM inference?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency range for LLM inference?",
+          "measured latency range llm inference"
+        ]
+      },
+      {
+        "question": "What is the measured end-to-end latency range for a query?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the measured end-to-end latency range for a query?",
+          "measured end-to-end latency range query"
+        ]
+      },
+      {
+        "question": "What is the measured document processing time per page?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured document processing time per page?",
+          "measured document processing time per page"
+        ]
+      },
+      {
+        "question": "How many concurrent users can the system serve?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.2,
+        "decision": "answer",
+        "queries": [
+          "How many concurrent users can the system serve?",
+          "many concurrent users system serve"
+        ]
+      }
+    ],
+    "D_full": [
+      {
+        "question": "Which port does the Streamlit frontend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which port does the Streamlit frontend run on?",
+          "port streamlit frontend run"
+        ]
+      },
+      {
+        "question": "Which port does the FastAPI backend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which port does the FastAPI backend run on?",
+          "port fastapi backend run"
+        ]
+      },
+      {
+        "question": "What three API endpoints does the backend expose?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What three API endpoints does the backend expose?",
+          "three api endpoints backend expose"
+        ]
+      },
+      {
+        "question": "Which vector database does the system use to store embeddings?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which vector database does the system use to store embeddings?",
+          "vector database system use store embeddings"
+        ]
+      },
+      {
+        "question": "Which three LLM roles does Groq provide in the architecture?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.060606060606060615,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three LLM roles does Groq provide in the architecture?",
+          "three llm roles groq provide architecture"
+        ]
+      },
+      {
+        "question": "How many documents does the RAG node retrieve from Pinecone for a query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "How many documents does the RAG node retrieve from Pinecone for a query?",
+          "many documents rag node retrieve pinecone query"
+        ]
+      },
+      {
+        "question": "What does the judge node evaluate after retrieval?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the judge node evaluate after retrieval?",
+          "judge node evaluate after retrieval"
+        ]
+      },
+      {
+        "question": "If the retrieved content is not sufficient, where does the query go next?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "If the retrieved content is not sufficient, where does the query go next?",
+          "if retrieved content sufficient query go next"
+        ]
+      },
+      {
+        "question": "What is the first node a user query enters?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the first node a user query enters?",
+          "first node user query enters"
+        ]
+      },
+      {
+        "question": "Besides the response itself, what does the agent return to the user?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Besides the response itself, what does the agent return to the user?",
+          "besides response itself agent return user"
+        ]
+      },
+      {
+        "question": "Which file type does the document upload pipeline accept?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10169491525423728,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which file type does the document upload pipeline accept?",
+          "file type document upload pipeline accept"
+        ]
+      },
+      {
+        "question": "How is text extracted from an uploaded document?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06818181818181818,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "How is text extracted from an uploaded document?",
+          "text extracted uploaded document"
+        ]
+      },
+      {
+        "question": "What chunk size and overlap does the text splitting step use?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10526315789473685,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What chunk size and overlap does the text splitting step use?",
+          "chunk size overlap text splitting step use"
+        ]
+      },
+      {
+        "question": "What dimensionality are the embedding vectors?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "What dimensionality are the embedding vectors?",
+          "dimensionality embedding vectors"
+        ]
+      },
+      {
+        "question": "What is sent to the frontend after a document has been indexed?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.4286,
+        "decision": "abstain_insufficient",
+        "queries": [
+          "What is sent to the frontend after a document has been indexed?",
+          "sent frontend after document has been indexed"
+        ]
+      },
+      {
+        "question": "What fields does each stored chat message have?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "What fields does each stored chat message have?",
+          "fields each stored chat message have"
+        ]
+      },
+      {
+        "question": "What is a session_id in this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is a session_id in this system?",
+          "session_id system"
+        ]
+      },
+      {
+        "question": "What does the uploaded_documents list track?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the uploaded_documents list track?",
+          "uploaded_documents list track"
+        ]
+      },
+      {
+        "question": "Where is the chat session state stored?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Where is the chat session state stored?",
+          "chat session state stored"
+        ]
+      },
+      {
+        "question": "What values can a chat message role take?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What values can a chat message role take?",
+          "values chat message role take"
+        ]
+      },
+      {
+        "question": "What fields are included in a POST /chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What fields are included in a POST /chat request?",
+          "fields included post chat request"
+        ]
+      },
+      {
+        "question": "What four steps does the FastAPI backend perform for a chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "What four steps does the FastAPI backend perform for a chat request?",
+          "four steps fastapi backend perform chat request"
+        ]
+      },
+      {
+        "question": "In what format are the response and trace events returned to the frontend?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "In what format are the response and trace events returned to the frontend?",
+          "format response trace events returned frontend"
+        ]
+      },
+      {
+        "question": "Which component performs semantic search over the stored document chunks?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which component performs semantic search over the stored document chunks?",
+          "component performs semantic search over stored document chunks"
+        ]
+      },
+      {
+        "question": "What HTTP method and path does the frontend use to send a chat query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.625,
+        "decision": "answer",
+        "queries": [
+          "What HTTP method and path does the frontend use to send a chat query?",
+          "http method path frontend use send chat query"
+        ]
+      },
+      {
+        "question": "What is the name of the Docker network the services run on?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.03773584905660378,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Docker network the services run on?",
+          "name docker network services run"
+        ]
+      },
+      {
+        "question": "Which port is the backend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the backend service exposed on in Docker?",
+          "port backend service exposed docker"
+        ]
+      },
+      {
+        "question": "Which port is the frontend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the frontend service exposed on in Docker?",
+          "port frontend service exposed docker"
+        ]
+      },
+      {
+        "question": "How does the frontend reach the backend inside the Docker network?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8333,
+        "decision": "answer",
+        "queries": [
+          "How does the frontend reach the backend inside the Docker network?",
+          "frontend reach backend inside docker network"
+        ]
+      },
+      {
+        "question": "What does the backend container's /app volume hold?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What does the backend container's /app volume hold?",
+          "backend container app volume hold"
+        ]
+      },
+      {
+        "question": "Which Streamlit version is listed in the technology stack?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "Which Streamlit version is listed in the technology stack?",
+          "streamlit version listed technology stack"
+        ]
+      },
+      {
+        "question": "Which framework and server make up the API layer?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which framework and server make up the API layer?",
+          "framework server make up api layer"
+        ]
+      },
+      {
+        "question": "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+          "three entries shown row directly below api layer stack diagram"
+        ]
+      },
+      {
+        "question": "Which component provides persistence for the checkpointer in the technology stack?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "Which component provides persistence for the checkpointer in the technology stack?",
+          "component provides persistence checkpointer technology stack"
+        ]
+      },
+      {
+        "question": "Which web search service does the system use?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which web search service does the system use?",
+          "web search service system use"
+        ]
+      },
+      {
+        "question": "Has any latency or throughput figure been measured for this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.23880597014925373,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has any latency or throughput figure been measured for this system?",
+          "has any latency throughput figure been measured system"
+        ]
+      },
+      {
+        "question": "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1702127659574468,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+          "latency figures previously listed performance characteristics section measured results"
+        ]
+      },
+      {
+        "question": "What records per-request latency when a real evaluation run is made?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.2553191489361702,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What records per-request latency when a real evaluation run is made?",
+          "records per-request latency real evaluation run made"
+        ]
+      },
+      {
+        "question": "Has a real evaluation run against the live system been made yet?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06666666666666667,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has a real evaluation run against the live system been made yet?",
+          "has real evaluation run against live system been made yet"
+        ]
+      },
+      {
+        "question": "Where is the evaluation protocol and what has actually been run documented?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.24299065420560745,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "Where is the evaluation protocol and what has actually been run documented?",
+          "evaluation protocol has actually been run documented"
+        ]
+      },
+      {
+        "question": "What is the name of the Groq model used for routing?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Groq model used for routing?",
+          "name groq model used routing"
+        ]
+      },
+      {
+        "question": "Which embedding model generates the document vectors?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which embedding model generates the document vectors?",
+          "embedding model generates document vectors"
+        ]
+      },
+      {
+        "question": "What is the name of the Pinecone index that stores the embeddings?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Pinecone index that stores the embeddings?",
+          "name pinecone index stores embeddings"
+        ]
+      },
+      {
+        "question": "In which cloud region is the Pinecone index hosted?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "In which cloud region is the Pinecone index hosted?",
+          "cloud region pinecone index hosted"
+        ]
+      },
+      {
+        "question": "How many results does a Tavily web search return at most?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.7143,
+        "decision": "answer",
+        "queries": [
+          "How many results does a Tavily web search return at most?",
+          "many results tavily web search return most"
+        ]
+      },
+      {
+        "question": "What is the maximum upload file size in megabytes?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the maximum upload file size in megabytes?",
+          "maximum upload file size megabytes"
+        ]
+      },
+      {
+        "question": "Does the API require authentication, and if so what kind?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Does the API require authentication, and if so what kind?",
+          "api require authentication if so kind"
+        ]
+      },
+      {
+        "question": "What does it cost per month to run this system?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What does it cost per month to run this system?",
+          "cost per month run system"
+        ]
+      },
+      {
+        "question": "What version of LangGraph does the project use?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "What version of LangGraph does the project use?",
+          "version langgraph project use"
+        ]
+      },
+      {
+        "question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.4444,
+        "decision": "abstain_insufficient",
+        "queries": [
+          "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+          "numeric threshold judge use decide whether retrieved content sufficient"
+        ]
+      },
+      {
+        "question": "What is the measured latency for vector retrieval?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency for vector retrieval?",
+          "measured latency vector retrieval"
+        ]
+      },
+      {
+        "question": "What is the measured latency range for LLM inference?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency range for LLM inference?",
+          "measured latency range llm inference"
+        ]
+      },
+      {
+        "question": "What is the measured end-to-end latency range for a query?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the measured end-to-end latency range for a query?",
+          "measured end-to-end latency range query"
+        ]
+      },
+      {
+        "question": "What is the measured document processing time per page?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured document processing time per page?",
+          "measured document processing time per page"
+        ]
+      },
+      {
+        "question": "How many concurrent users can the system serve?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.2,
+        "decision": "abstain_insufficient",
+        "queries": [
+          "How many concurrent users can the system serve?",
+          "many concurrent users system serve"
+        ]
+      }
+    ],
+    "E_prf": [
+      {
+        "question": "Which port does the Streamlit frontend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which port does the Streamlit frontend run on?",
+          "port streamlit frontend run backend 8000 8501 chat"
+        ]
+      },
+      {
+        "question": "Which port does the FastAPI backend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which port does the FastAPI backend run on?",
+          "port fastapi backend run frontend 8000 8501 chat"
+        ]
+      },
+      {
+        "question": "What three API endpoints does the backend expose?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What three API endpoints does the backend expose?",
+          "three api endpoints backend expose frontend 8000 agent container"
+        ]
+      },
+      {
+        "question": "Which vector database does the system use to store embeddings?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which vector database does the system use to store embeddings?",
+          "vector database system use store embeddings agent pinecone been check"
+        ]
+      },
+      {
+        "question": "Which three LLM roles does Groq provide in the architecture?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.060606060606060615,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three LLM roles does Groq provide in the architecture?",
+          "three llm roles groq provide architecture search system answer been"
+        ]
+      },
+      {
+        "question": "How many documents does the RAG node retrieve from Pinecone for a query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "How many documents does the RAG node retrieve from Pinecone for a query?",
+          "many documents rag node retrieve pinecone query answer judge check decision"
+        ]
+      },
+      {
+        "question": "What does the judge node evaluate after retrieval?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the judge node evaluate after retrieval?",
+          "judge node evaluate after retrieval answer route search current"
+        ]
+      },
+      {
+        "question": "If the retrieved content is not sufficient, where does the query go next?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "If the retrieved content is not sufficient, where does the query go next?",
+          "if retrieved content sufficient query go next node answer judge route"
+        ]
+      },
+      {
+        "question": "What is the first node a user query enters?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the first node a user query enters?",
+          "first node user query enters answer judge route search"
+        ]
+      },
+      {
+        "question": "Besides the response itself, what does the agent return to the user?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Besides the response itself, what does the agent return to the user?",
+          "besides response itself agent return user answer events post search"
+        ]
+      },
+      {
+        "question": "Which file type does the document upload pipeline accept?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10169491525423728,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which file type does the document upload pipeline accept?",
+          "file type document upload pipeline accept architecture corpus dataset make_pdf"
+        ]
+      },
+      {
+        "question": "How is text extracted from an uploaded document?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06818181818181818,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "How is text extracted from an uploaded document?",
+          "text extracted uploaded document file architecture dataset corpus"
+        ]
+      },
+      {
+        "question": "What chunk size and overlap does the text splitting step use?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10526315789473685,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What chunk size and overlap does the text splitting step use?",
+          "chunk size overlap text splitting step use document names agent check"
+        ]
+      },
+      {
+        "question": "What dimensionality are the embedding vectors?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "What dimensionality are the embedding vectors?",
+          "dimensionality embedding vectors file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "What is sent to the frontend after a document has been indexed?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.4286,
+        "decision": "abstain_insufficient",
+        "queries": [
+          "What is sent to the frontend after a document has been indexed?",
+          "sent frontend after document has been indexed file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "What fields does each stored chat message have?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "What fields does each stored chat message have?",
+          "fields each stored chat message have post agent frontend health"
+        ]
+      },
+      {
+        "question": "What is a session_id in this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is a session_id in this system?",
+          "session_id system agent list been events"
+        ]
+      },
+      {
+        "question": "What does the uploaded_documents list track?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the uploaded_documents list track?",
+          "uploaded_documents list track file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "Where is the chat session state stored?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Where is the chat session state stored?",
+          "chat session state stored browser list streamlit fastapi"
+        ]
+      },
+      {
+        "question": "What values can a chat message role take?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What values can a chat message role take?",
+          "values chat message role take browser frontend list post"
+        ]
+      },
+      {
+        "question": "What fields are included in a POST /chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What fields are included in a POST /chat request?",
+          "fields included post chat request agent frontend health backend"
+        ]
+      },
+      {
+        "question": "What four steps does the FastAPI backend perform for a chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "What four steps does the FastAPI backend perform for a chat request?",
+          "four steps fastapi backend perform chat request frontend 8000 8501 container"
+        ]
+      },
+      {
+        "question": "In what format are the response and trace events returned to the frontend?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "In what format are the response and trace events returned to the frontend?",
+          "format response trace events returned frontend answer agent fastapi handling"
+        ]
+      },
+      {
+        "question": "Which component performs semantic search over the stored document chunks?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which component performs semantic search over the stored document chunks?",
+          "component performs semantic search over stored document chunks node answer judge router"
+        ]
+      },
+      {
+        "question": "What HTTP method and path does the frontend use to send a chat query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.625,
+        "decision": "answer",
+        "queries": [
+          "What HTTP method and path does the frontend use to send a chat query?",
+          "http method path frontend use send chat query fastapi post response streamlit"
+        ]
+      },
+      {
+        "question": "What is the name of the Docker network the services run on?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.03773584905660378,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Docker network the services run on?",
+          "name docker network services run backend frontend 8000 container"
+        ]
+      },
+      {
+        "question": "Which port is the backend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the backend service exposed on in Docker?",
+          "port backend service exposed docker frontend 8000 agent container"
+        ]
+      },
+      {
+        "question": "Which port is the frontend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the frontend service exposed on in Docker?",
+          "port frontend service exposed docker backend 8000 agent container"
+        ]
+      },
+      {
+        "question": "How does the frontend reach the backend inside the Docker network?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8333,
+        "decision": "answer",
+        "queries": [
+          "How does the frontend reach the backend inside the Docker network?",
+          "frontend reach backend inside docker network 8000 8501 chat container"
+        ]
+      },
+      {
+        "question": "What does the backend container's /app volume hold?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What does the backend container's /app volume hold?",
+          "backend container app volume hold frontend 8000 8501 chat"
+        ]
+      },
+      {
+        "question": "Which Streamlit version is listed in the technology stack?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "Which Streamlit version is listed in the technology stack?",
+          "streamlit version listed technology stack browser list chat port"
+        ]
+      },
+      {
+        "question": "Which framework and server make up the API layer?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which framework and server make up the API layer?",
+          "framework server make up api layer agent frontend post response"
+        ]
+      },
+      {
+        "question": "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+          "three entries shown row directly below api layer stack diagram list session handling state"
+        ]
+      },
+      {
+        "question": "Which component provides persistence for the checkpointer in the technology stack?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "Which component provides persistence for the checkpointer in the technology stack?",
+          "component provides persistence checkpointer technology stack latency names been document"
+        ]
+      },
+      {
+        "question": "Which web search service does the system use?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which web search service does the system use?",
+          "web search service system use answer node agent current"
+        ]
+      },
+      {
+        "question": "Has any latency or throughput figure been measured for this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.23880597014925373,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has any latency or throughput figure been measured for this system?",
+          "has any latency throughput figure been measured system architecture evaluation figures harness"
+        ]
+      },
+      {
+        "question": "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1702127659574468,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+          "latency figures previously listed performance characteristics section measured results been evaluation names document"
+        ]
+      },
+      {
+        "question": "What records per-request latency when a real evaluation run is made?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.2553191489361702,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What records per-request latency when a real evaluation run is made?",
+          "records per-request latency real evaluation run made been measured names document"
+        ]
+      },
+      {
+        "question": "Has a real evaluation run against the live system been made yet?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06666666666666667,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has a real evaluation run against the live system been made yet?",
+          "has real evaluation run against live system been made yet latency measured names document"
+        ]
+      },
+      {
+        "question": "Where is the evaluation protocol and what has actually been run documented?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.24299065420560745,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "Where is the evaluation protocol and what has actually been run documented?",
+          "evaluation protocol has actually been run documented architecture corpus dataset file"
+        ]
+      },
+      {
+        "question": "What is the name of the Groq model used for routing?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Groq model used for routing?",
+          "name groq model used routing search agent tavily answer"
+        ]
+      },
+      {
+        "question": "Which embedding model generates the document vectors?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which embedding model generates the document vectors?",
+          "embedding model generates document vectors file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "What is the name of the Pinecone index that stores the embeddings?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Pinecone index that stores the embeddings?",
+          "name pinecone index stores embeddings node agent check chunk"
+        ]
+      },
+      {
+        "question": "In which cloud region is the Pinecone index hosted?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "In which cloud region is the Pinecone index hosted?",
+          "cloud region pinecone index hosted node agent check chunk"
+        ]
+      },
+      {
+        "question": "How many results does a Tavily web search return at most?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.7143,
+        "decision": "answer",
+        "queries": [
+          "How many results does a Tavily web search return at most?",
+          "many results tavily web search return most answer events node response"
+        ]
+      },
+      {
+        "question": "What is the maximum upload file size in megabytes?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the maximum upload file size in megabytes?",
+          "maximum upload file size megabytes frontend browser chat check"
+        ]
+      },
+      {
+        "question": "Does the API require authentication, and if so what kind?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 1,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Does the API require authentication, and if so what kind?",
+          "api require authentication if so kind agent frontend post response"
+        ]
+      },
+      {
+        "question": "What does it cost per month to run this system?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What does it cost per month to run this system?",
+          "cost per month run system been latency architecture evaluation"
+        ]
+      },
+      {
+        "question": "What version of LangGraph does the project use?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "What version of LangGraph does the project use?",
+          "version langgraph project use agent pinecone post search"
+        ]
+      },
+      {
+        "question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.4444,
+        "decision": "abstain_insufficient",
+        "queries": [
+          "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+          "numeric threshold judge use decide whether retrieved content sufficient node answer route search"
+        ]
+      },
+      {
+        "question": "What is the measured latency for vector retrieval?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency for vector retrieval?",
+          "measured latency vector retrieval been evaluation names document"
+        ]
+      },
+      {
+        "question": "What is the measured latency range for LLM inference?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency range for LLM inference?",
+          "measured latency range llm inference been evaluation search answer"
+        ]
+      },
+      {
+        "question": "What is the measured end-to-end latency range for a query?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the measured end-to-end latency range for a query?",
+          "measured end-to-end latency range query been evaluation search answer"
+        ]
+      },
+      {
+        "question": "What is the measured document processing time per page?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 1,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured document processing time per page?",
+          "measured document processing time per page latency names been check"
+        ]
+      },
+      {
+        "question": "How many concurrent users can the system serve?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.2,
+        "decision": "abstain_insufficient",
+        "queries": [
+          "How many concurrent users can the system serve?",
+          "many concurrent users system serve been latency architecture evaluation"
+        ]
+      }
+    ],
+    "F_prf_nogate": [
+      {
+        "question": "Which port does the Streamlit frontend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which port does the Streamlit frontend run on?",
+          "port streamlit frontend run backend 8000 8501 chat"
+        ]
+      },
+      {
+        "question": "Which port does the FastAPI backend run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which port does the FastAPI backend run on?",
+          "port fastapi backend run frontend 8000 8501 chat"
+        ]
+      },
+      {
+        "question": "What three API endpoints does the backend expose?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What three API endpoints does the backend expose?",
+          "three api endpoints backend expose frontend 8000 agent container"
+        ]
+      },
+      {
+        "question": "Which vector database does the system use to store embeddings?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which vector database does the system use to store embeddings?",
+          "vector database system use store embeddings agent pinecone been check"
+        ]
+      },
+      {
+        "question": "Which three LLM roles does Groq provide in the architecture?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.060606060606060615,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three LLM roles does Groq provide in the architecture?",
+          "three llm roles groq provide architecture search system answer been"
+        ]
+      },
+      {
+        "question": "How many documents does the RAG node retrieve from Pinecone for a query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "How many documents does the RAG node retrieve from Pinecone for a query?",
+          "many documents rag node retrieve pinecone query answer judge check decision"
+        ]
+      },
+      {
+        "question": "What does the judge node evaluate after retrieval?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What does the judge node evaluate after retrieval?",
+          "judge node evaluate after retrieval answer route search current"
+        ]
+      },
+      {
+        "question": "If the retrieved content is not sufficient, where does the query go next?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "If the retrieved content is not sufficient, where does the query go next?",
+          "if retrieved content sufficient query go next node answer judge route"
+        ]
+      },
+      {
+        "question": "What is the first node a user query enters?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the first node a user query enters?",
+          "first node user query enters answer judge route search"
+        ]
+      },
+      {
+        "question": "Besides the response itself, what does the agent return to the user?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Besides the response itself, what does the agent return to the user?",
+          "besides response itself agent return user answer events post search"
+        ]
+      },
+      {
+        "question": "Which file type does the document upload pipeline accept?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10169491525423728,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Which file type does the document upload pipeline accept?",
+          "file type document upload pipeline accept architecture corpus dataset make_pdf"
+        ]
+      },
+      {
+        "question": "How is text extracted from an uploaded document?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06818181818181818,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "How is text extracted from an uploaded document?",
+          "text extracted uploaded document file architecture dataset corpus"
+        ]
+      },
+      {
+        "question": "What chunk size and overlap does the text splitting step use?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.10526315789473685,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What chunk size and overlap does the text splitting step use?",
+          "chunk size overlap text splitting step use document names agent check"
+        ]
+      },
+      {
+        "question": "What dimensionality are the embedding vectors?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "What dimensionality are the embedding vectors?",
+          "dimensionality embedding vectors file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "What is sent to the frontend after a document has been indexed?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1090909090909091,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.4286,
+        "decision": "answer",
+        "queries": [
+          "What is sent to the frontend after a document has been indexed?",
+          "sent frontend after document has been indexed file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "What fields does each stored chat message have?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "What fields does each stored chat message have?",
+          "fields each stored chat message have post agent frontend health"
+        ]
+      },
+      {
+        "question": "What is a session_id in this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is a session_id in this system?",
+          "session_id system agent list been events"
+        ]
+      },
+      {
+        "question": "What does the uploaded_documents list track?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What does the uploaded_documents list track?",
+          "uploaded_documents list track file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "Where is the chat session state stored?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Where is the chat session state stored?",
+          "chat session state stored browser list streamlit fastapi"
+        ]
+      },
+      {
+        "question": "What values can a chat message role take?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What values can a chat message role take?",
+          "values chat message role take browser frontend list post"
+        ]
+      },
+      {
+        "question": "What fields are included in a POST /chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What fields are included in a POST /chat request?",
+          "fields included post chat request agent frontend health backend"
+        ]
+      },
+      {
+        "question": "What four steps does the FastAPI backend perform for a chat request?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5714,
+        "decision": "answer",
+        "queries": [
+          "What four steps does the FastAPI backend perform for a chat request?",
+          "four steps fastapi backend perform chat request frontend 8000 8501 container"
+        ]
+      },
+      {
+        "question": "In what format are the response and trace events returned to the frontend?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "In what format are the response and trace events returned to the frontend?",
+          "format response trace events returned frontend answer agent fastapi handling"
+        ]
+      },
+      {
+        "question": "Which component performs semantic search over the stored document chunks?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.75,
+        "decision": "answer",
+        "queries": [
+          "Which component performs semantic search over the stored document chunks?",
+          "component performs semantic search over stored document chunks node answer judge router"
+        ]
+      },
+      {
+        "question": "What HTTP method and path does the frontend use to send a chat query?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.625,
+        "decision": "answer",
+        "queries": [
+          "What HTTP method and path does the frontend use to send a chat query?",
+          "http method path frontend use send chat query fastapi post response streamlit"
+        ]
+      },
+      {
+        "question": "What is the name of the Docker network the services run on?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Docker network the services run on?",
+          "name docker network services run backend frontend 8000 container"
+        ]
+      },
+      {
+        "question": "Which port is the backend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the backend service exposed on in Docker?",
+          "port backend service exposed docker frontend 8000 agent container"
+        ]
+      },
+      {
+        "question": "Which port is the frontend service exposed on in Docker?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which port is the frontend service exposed on in Docker?",
+          "port frontend service exposed docker backend 8000 agent container"
+        ]
+      },
+      {
+        "question": "How does the frontend reach the backend inside the Docker network?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8333,
+        "decision": "answer",
+        "queries": [
+          "How does the frontend reach the backend inside the Docker network?",
+          "frontend reach backend inside docker network 8000 8501 chat container"
+        ]
+      },
+      {
+        "question": "What does the backend container's /app volume hold?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What does the backend container's /app volume hold?",
+          "backend container app volume hold frontend 8000 8501 chat"
+        ]
+      },
+      {
+        "question": "Which Streamlit version is listed in the technology stack?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "Which Streamlit version is listed in the technology stack?",
+          "streamlit version listed technology stack browser list chat port"
+        ]
+      },
+      {
+        "question": "Which framework and server make up the API layer?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which framework and server make up the API layer?",
+          "framework server make up api layer agent frontend post response"
+        ]
+      },
+      {
+        "question": "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Which three entries are shown in the row directly below the API layer in the stack diagram?",
+          "three entries shown row directly below api layer stack diagram list session handling state"
+        ]
+      },
+      {
+        "question": "Which component provides persistence for the checkpointer in the technology stack?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6667,
+        "decision": "answer",
+        "queries": [
+          "Which component provides persistence for the checkpointer in the technology stack?",
+          "component provides persistence checkpointer technology stack latency names been document"
+        ]
+      },
+      {
+        "question": "Which web search service does the system use?",
+        "answerable": true,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which web search service does the system use?",
+          "web search service system use answer node agent current"
+        ]
+      },
+      {
+        "question": "Has any latency or throughput figure been measured for this system?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.23880597014925373,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has any latency or throughput figure been measured for this system?",
+          "has any latency throughput figure been measured system architecture evaluation figures harness"
+        ]
+      },
+      {
+        "question": "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.1702127659574468,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Were the latency figures previously listed in the Performance Characteristics section measured results?",
+          "latency figures previously listed performance characteristics section measured results been evaluation names document"
+        ]
+      },
+      {
+        "question": "What records per-request latency when a real evaluation run is made?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.2553191489361702,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What records per-request latency when a real evaluation run is made?",
+          "records per-request latency real evaluation run made been measured names document"
+        ]
+      },
+      {
+        "question": "Has a real evaluation run against the live system been made yet?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.06666666666666667,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "Has a real evaluation run against the live system been made yet?",
+          "has real evaluation run against live system been made yet latency measured names document"
+        ]
+      },
+      {
+        "question": "Where is the evaluation protocol and what has actually been run documented?",
+        "answerable": true,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.24299065420560745,
+        "answered_answerable": 1.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.8571,
+        "decision": "answer",
+        "queries": [
+          "Where is the evaluation protocol and what has actually been run documented?",
+          "evaluation protocol has actually been run documented architecture corpus dataset file"
+        ]
+      },
+      {
+        "question": "What is the name of the Groq model used for routing?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Groq model used for routing?",
+          "name groq model used routing search agent tavily answer"
+        ]
+      },
+      {
+        "question": "Which embedding model generates the document vectors?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "Which embedding model generates the document vectors?",
+          "embedding model generates document vectors file architecture corpus dataset"
+        ]
+      },
+      {
+        "question": "What is the name of the Pinecone index that stores the embeddings?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the name of the Pinecone index that stores the embeddings?",
+          "name pinecone index stores embeddings node agent check chunk"
+        ]
+      },
+      {
+        "question": "In which cloud region is the Pinecone index hosted?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "In which cloud region is the Pinecone index hosted?",
+          "cloud region pinecone index hosted node agent check chunk"
+        ]
+      },
+      {
+        "question": "How many results does a Tavily web search return at most?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.7143,
+        "decision": "answer",
+        "queries": [
+          "How many results does a Tavily web search return at most?",
+          "many results tavily web search return most answer events node response"
+        ]
+      },
+      {
+        "question": "What is the maximum upload file size in megabytes?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the maximum upload file size in megabytes?",
+          "maximum upload file size megabytes frontend browser chat check"
+        ]
+      },
+      {
+        "question": "Does the API require authentication, and if so what kind?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.5,
+        "decision": "answer",
+        "queries": [
+          "Does the API require authentication, and if so what kind?",
+          "api require authentication if so kind agent frontend post response"
+        ]
+      },
+      {
+        "question": "What does it cost per month to run this system?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What does it cost per month to run this system?",
+          "cost per month run system been latency architecture evaluation"
+        ]
+      },
+      {
+        "question": "What version of LangGraph does the project use?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What version of LangGraph does the project use?",
+          "version langgraph project use agent pinecone post search"
+        ]
+      },
+      {
+        "question": "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+        "answerable": false,
+        "abstained": true,
+        "route": "abstain",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 1.0,
+        "citation_support": 0.0,
+        "rounds": 2,
+        "coverage": 0.4444,
+        "decision": "answer",
+        "queries": [
+          "What numeric threshold does the judge use to decide whether retrieved content is sufficient?",
+          "numeric threshold judge use decide whether retrieved content sufficient node answer route search"
+        ]
+      },
+      {
+        "question": "What is the measured latency for vector retrieval?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency for vector retrieval?",
+          "measured latency vector retrieval been evaluation names document"
+        ]
+      },
+      {
+        "question": "What is the measured latency range for LLM inference?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.8,
+        "decision": "answer",
+        "queries": [
+          "What is the measured latency range for LLM inference?",
+          "measured latency range llm inference been evaluation search answer"
+        ]
+      },
+      {
+        "question": "What is the measured end-to-end latency range for a query?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.6,
+        "decision": "answer",
+        "queries": [
+          "What is the measured end-to-end latency range for a query?",
+          "measured end-to-end latency range query been evaluation search answer"
+        ]
+      },
+      {
+        "question": "What is the measured document processing time per page?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 1.0,
+        "decision": "answer",
+        "queries": [
+          "What is the measured document processing time per page?",
+          "measured document processing time per page latency names been check"
+        ]
+      },
+      {
+        "question": "How many concurrent users can the system serve?",
+        "answerable": false,
+        "abstained": false,
+        "route": "retrieve",
+        "f1": 0.0,
+        "answered_answerable": 0.0,
+        "abstained_unanswerable": 0.0,
+        "citation_support": 1.0,
+        "rounds": 2,
+        "coverage": 0.2,
+        "decision": "answer",
+        "queries": [
+          "How many concurrent users can the system serve?",
+          "many concurrent users system serve been latency architecture evaluation"
+        ]
+      }
+    ]
+  }
+}

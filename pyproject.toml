@@ -48,10 +48,14 @@ serve = [
   "uvicorn[standard]>=0.30",
   "pydantic>=2.8",
 ]
+mcp = [
+  "mcp>=2.0",
+]
 
 [project.scripts]
 grounded = "grounded.cli:main"
 grounded-serve = "grounded.serving:main"
+grounded-mcp = "grounded.mcp_server:main"
 rag-studio = "rag_studio.main:run"
 rag-studio-worker = "rag_studio.worker:main"
 

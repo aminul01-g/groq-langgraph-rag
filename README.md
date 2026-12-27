@@ -90,6 +90,22 @@ Measured on the public **BEIR SciFact** benchmark (5,183 documents, 300 test que
 
 Honest reading: dense retrieval beats the hybrid on nDCG@10/MRR@10 within overlapping confidence intervals, while the hybrid achieves the best Recall@100. BM25 here is unstemmed, which understates lexical baselines (published BEIR BM25 ≈ 0.665). Protocol and limitations: [docs/benchmark-protocol.md](docs/benchmark-protocol.md). Prototype assessment: [docs/assessment.md](docs/assessment.md). Fusion sensitivity — rrf_k/candidate-depth sweeps, chunking and embedder ablations, held-out query-split validation, and NFCorpus + ArguAna external checks (shipped `rrf_k=60` unchanged): [benchmarks/results/fusion-sensitivity.md](benchmarks/results/fusion-sensitivity.md).
 
+### Agentic retrieval — bounded-controller ablation (negative result, measured)
+
+Does a multi-round retrieval controller beat the single-shot pipeline? On this corpus, **no** — and the ablation shows why rather than just reporting a null. Six deterministic arms, one variable at a time, paired bootstrap (2,000 resamples, seed 42) over the 55-question self-authored set:
+
+| Arm | Answered (answerable) | Correct refusal (unanswerable) | Token F1 | Mean rounds |
+|---|---:|---:|---:|---:|
+| A. shipped (single-shot) | 40.0% | 40.0% | 0.0364 | 0 |
+| B. + lexical plan (2 queries) | 40.0% | 40.0% | 0.0364 | 2.00 |
+| C. + sufficiency gate | 40.0% | 40.0% | 0.0364 | 1.05 |
+| D. + abstain on low coverage | 37.5% | 46.7% | 0.0337 | 1.05 |
+| F. feedback plan (PRF), forced round 2 | 37.5% | 40.0% | 0.0355 | 2.00 |
+
+Arm B doubles retrieval work and returns a **byte-identical** result (Δ F1 0.0000, CI [0, 0]): re-asking a lexically rewritten question retrieves the same chunks, so the extra round is pure latency. Feedback-driven expansion (arm F) does not rescue it (Δ F1 −0.0007, CI [−0.0021, 0.0000]). The abstain gate (arm D) shifts the operating point rather than improving quality — correct refusals +0.0182 (CI [0.0000, 0.0545]) against answered-rate −0.0182 (CI [−0.0545, 0.0000]); both intervals touch zero at n=40 answerable.
+
+Two claims survive, and one does not: *multi-round retrieval without information gain is pure cost*; *a lexical coverage gate trades answered-rate for refusal-rate, non-significantly at this n*; **not** *agentic retrieval improves grounded QA*. Term overlap is a weak sufficiency signal (mean 0.73, min 0.20) — the same lesson the SQuAD study recorded for citation containment. Next experiment swaps the sufficiency signal for a retrieval-score margin or cross-encoder score; the controller isolates exactly that variable. Full table, mechanism checks and limitations: [benchmarks/results/agentic-ablation.md](benchmarks/results/agentic-ablation.md).
+
 ### Grounded QA — SQuAD v2 sample (seed 7, 100 answerable + 100 unanswerable)
 
 | Generator | Retrieval R@5 | Containment | Token F1 | Citation gold acc. | Correct refusal | Over-refusal |
@@ -118,6 +134,52 @@ grounded-serve --corpus eval/corpus --port 8000   # or: docker build -t grounded
 https://grounded-rag-demo.onrender.com (Render free tier — first request
 after idle may take ~30–60s to wake). Technical case study:
 [docs/case-study.md](docs/case-study.md).
+
+### MCP server — use this RAG from any agent
+
+`grounded-mcp` (`src/grounded/mcp_server.py`) exposes the measured core over the
+Model Context Protocol, so Claude Code / Codex / Cursor / Hermes can call it directly:
+
+| Tool | Returns |
+|---|---|
+| `search_documents(query, k)` | top-k hybrid-retrieval hits with chunk id, doc id, score, preview |
+| `answer_question(question, k)` | grounded answer + sentence-level validated citations, or an explicit abstention — every call writes a trace span |
+| `evaluate_grounding(dataset, limit)` | runs the labelled set and returns answered/abstention/citation-support/F1/latency metrics |
+
+Plus one resource, `corpus://documents`. Offline by default (local ONNX embedder +
+extractive generator); set `GROUNDED_GENERATOR=llm` and `LLM_*` env vars for an LLM generator.
+
+```bash
+pip install -e ".[mcp]"
+grounded-mcp                                   # stdio transport
+python -m grounded.mcp_server --transport streamable-http --port 8765
+```
+
+Verified end-to-end with a real MCP client session over stdio (initialize → list_tools →
+3/3 tools called → resource read). Registered in Hermes as `grounded-rag` (`hermes mcp test grounded-rag` → connected, 3 tools discovered).
+
+### Observability — traces + eval dashboard
+
+- `src/grounded/tracing.py` — one JSONL span per answer (`var/traces/traces-YYYY-MM-DD.jsonl`):
+  route, abstained, latency, per-stage timings, hits, citation support, tokens, cost.
+  Wired into `/ask` (set `GROUNDED_TRACE_DIR`) and the MCP server; `/v1/traces/summary` serves the aggregate.
+- `scripts/run_eval.py` — in-process grounded eval (no HTTP service needed), writes `var/eval_runs/*.json`.
+- `scripts/build_dashboard.py` — renders `docs/EVAL_DASHBOARD.md` + a self-contained `var/dashboard.html`.
+
+Current measured state (2026-12-24, `fastembed` + extractive template, 55 labelled questions —
+40 answerable / 15 unanswerable):
+
+| Metric | Value |
+|---|---:|
+| Answered rate (answerable) | 40.0% |
+| Abstention rate (unanswerable) | 40.0% |
+| Citation support rate | 100.0% |
+| Token F1 | 0.036 |
+| Latency p50 / p95 | 5.2 / 6.2 ms |
+
+The 40% / 40% pair is the same limitation the paper reports at SQuAD scale: retrieval is
+strong, evidence sufficiency is the binding constraint. See [docs/EVAL_DASHBOARD.md](docs/EVAL_DASHBOARD.md)
+for the live table.
 
 ## What this demonstrates
 - Router-based orchestration: a LangGraph agent chooses between document retrieval, web search, or a direct answer.
