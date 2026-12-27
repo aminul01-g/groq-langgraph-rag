@@ -211,6 +211,69 @@ grounded answers; evidence sufficiency and citation support must be
 measured separately --- which is why the evaluation laboratory reports
 citation-support rate alongside retrieval metrics.
 
+\subsection{Agentic retrieval: a bounded-controller ablation}
+
+Retrieval controllers are often assumed to help because they spend more
+compute: plan a query, retrieve, judge sufficiency, retrieve again, and
+abstain when evidence is thin. We tested that assumption directly with a
+deterministic controller (no model calls in the retrieval policy) on a
+55-question labelled set (40 answerable, 15 unanswerable) over a
+three-document corpus, keeping the corpus, generator, fusion and
+\texttt{top\_k} fixed and varying one policy switch per arm. Metrics are
+paired per question and compared with a paired bootstrap (2{,}000
+resamples, seed 42).
+
+Table~\ref{tab:agentic} reports the arms. The plan arm (B) executes two
+retrieval rounds for every question and returns a result
+\emph{byte-identical} to the single-shot pipeline ($\Delta$F1 $= 0.0000$,
+95\% CI $[0,0]$): a lexical rewrite re-asks the same question and fuses the
+same chunks, so the second round is pure latency. A
+pseudo-relevance-feedback planner that builds round two from terms in round
+one's evidence (arm F) does not rescue the result: term coverage falls from
+$0.7319$ to $0.7237$ and $\Delta$F1 is $-0.0007$ (CI $[-0.0021, 0.0000]$),
+because expansion terms generic to a three-document corpus pull distractors
+rather than gold evidence. The abstention arm (D) moves the operating point
+rather than improving quality: correct refusals rise from $40.0\%$ to
+$46.7\%$ ($+0.0182$, CI $[0.0000,0.0545]$) while answered-answerable falls
+from $40.0\%$ to $37.5\%$ ($-0.0182$, CI $[-0.0545,0.0000]$). Both intervals
+touch zero at $n=40$ answerable.
+
+\begin{table}[t]
+\centering
+\caption{Agentic retrieval ablation. Coverage threshold $0.5$; mean rounds
+reported per arm. Paired bootstrap vs.\ the shipped arm.}
+\label{tab:agentic}
+\begin{tabular}{lcccc}
+\toprule
+Arm & Answered & Correct refusal & Token F1 & Mean rounds \\
+\midrule
+A. shipped (single-shot)      & 40.0\% & 40.0\% & 0.0364 & 0 \\
+B. + lexical plan             & 40.0\% & 40.0\% & 0.0364 & 2.00 \\
+C. + sufficiency gate         & 40.0\% & 40.0\% & 0.0364 & 1.05 \\
+D. + abstain on low coverage  & 37.5\% & 46.7\% & 0.0337 & 1.05 \\
+F. feedback plan (PRF)        & 37.5\% & 40.0\% & 0.0355 & 2.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two findings are worth carrying forward. First, \emph{multi-round retrieval
+without information gain is pure cost}: arm B is the control that separates
+agentic shape from agentic benefit, and it shows no benefit. Second,
+sufficiency detection, not the loop, is the binding constraint. Term
+coverage held at or above threshold for $52/55$ questions (mean $0.73$,
+minimum $0.20$), so the gate almost always exits after round one and cannot
+distinguish evidence that is present but paraphrased from evidence that is
+absent. This is the same failure mode the SQuAD study recorded for citation
+containment, and it motivates the next experiment: replace lexical coverage
+with a retrieval-score margin or a cross-encoder score and re-run the
+identical harness, which isolates that variable by construction.
+
+We therefore claim neither that agentic retrieval improves grounded QA nor
+that it harms it. The measured claims are narrower: extra retrieval rounds
+without new evidence are pure latency, and a lexical coverage gate trades
+answered-rate for refusal-rate in a direction consistent with an
+abstention-first product, though not significantly at this sample size.
+
 \section{Platform capabilities}
 \label{sec:platform}
 \textbf{Providers.} Mock (harness testing), local fastembed, an

@@ -110,6 +110,20 @@ class GroundedPipeline:
         started = time.perf_counter()
         hits = self.retrieve(query)
         timings["retrieve_ms"] = (time.perf_counter() - started) * 1000.0
+        return self.ask_with_hits(query, hits, timings=timings)
+
+    def ask_with_hits(
+        self,
+        query: str,
+        hits: list[Hit],
+        timings: dict[str, float] | None = None,
+    ) -> Trace:
+        """Generate, cite and validate against evidence that is already retrieved.
+
+        Split out so a retrieval controller (see ``grounded.agentic``) can vary
+        only the retrieval policy and keep the answer stage identical.
+        """
+        timings = dict(timings or {})
 
         trace = Trace(query=query, hits=hits, timings_ms=timings)
         if not hits:

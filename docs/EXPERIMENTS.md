@@ -63,6 +63,38 @@ labelled and never averaged into measured results.
 - **Status**: single-case qualitative verification; a labelled contradiction
   benchmark remains future work (gate for promoting thresholds).
 
+### E-P5. Bounded agentic retrieval ablation (measured)
+
+- **Question**: does a multi-round retrieval controller (plan -> retrieve ->
+  sufficiency gate -> re-retrieve -> abstain) beat the shipped single-shot
+  hybrid pipeline on grounded QA, and at what cost?
+- **Design**: deterministic controller (`src/grounded/agentic.py`), six arms,
+  one variable at a time, same corpus/generator/top_k; paired bootstrap over
+  per-question metrics (2,000 resamples, seed 42). Dataset: the 55-question
+  self-authored labelled set (demo/refusal set, explicitly not a headline
+  retrieval benchmark).
+- **Findings** (full table in `benchmarks/results/agentic-ablation.{json,md}`):
+  - Arm B (lexical plan, 2 rounds for every question) is **byte-identical** to
+    the shipped arm: Delta F1 0.0000, CI [0, 0]. Extra retrieval without
+    information gain is pure latency.
+  - Arm F (pseudo-relevance-feedback query, forced round 2) does **not** rescue
+    it: coverage 0.7319 -> 0.7237, Delta F1 -0.0007 CI [-0.0021, 0.0000].
+    Expansion terms are corpus-generic and pull distractors.
+  - Arm D (abstain when coverage < 0.5) shifts the operating point, not quality:
+    correct refusals 40.0% -> 46.7% (+0.0182, CI [0.0000, 0.0545]) while
+    answered-answerable 40.0% -> 37.5% (-0.0182, CI [-0.0545, 0.0000]). Both
+    intervals touch zero at n=40 answerable.
+  - Coverage >= 0.5 held for 52/55 questions, so the gate exits at round 1
+    almost always; term overlap is a weak sufficiency signal (mean 0.73, min 0.20).
+- **Claim**: "multi-round retrieval without information gain is pure cost" and
+  "a lexical coverage gate trades answered-rate for refusal-rate,
+  non-significantly at this n". **Not claimed**: agentic retrieval improves
+  grounded QA.
+- **Next**: swap the sufficiency signal (retrieval score margin or cross-encoder
+  score) and re-run the same harness — the controller isolates that variable.
+- **Reproduce**: `python scripts/run_ablation.py` then
+  `python scripts/render_ablation.py`.
+
 ## Not yet run (explicitly)
 
 - Graph multi-hop vs hybrid (I-09 gate), HyDE/contextual-retrieval A/Bs

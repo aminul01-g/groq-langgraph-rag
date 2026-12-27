@@ -90,6 +90,22 @@ Measured on the public **BEIR SciFact** benchmark (5,183 documents, 300 test que
 
 Honest reading: dense retrieval beats the hybrid on nDCG@10/MRR@10 within overlapping confidence intervals, while the hybrid achieves the best Recall@100. BM25 here is unstemmed, which understates lexical baselines (published BEIR BM25 ≈ 0.665). Protocol and limitations: [docs/benchmark-protocol.md](docs/benchmark-protocol.md). Prototype assessment: [docs/assessment.md](docs/assessment.md). Fusion sensitivity — rrf_k/candidate-depth sweeps, chunking and embedder ablations, held-out query-split validation, and NFCorpus + ArguAna external checks (shipped `rrf_k=60` unchanged): [benchmarks/results/fusion-sensitivity.md](benchmarks/results/fusion-sensitivity.md).
 
+### Agentic retrieval — bounded-controller ablation (negative result, measured)
+
+Does a multi-round retrieval controller beat the single-shot pipeline? On this corpus, **no** — and the ablation shows why rather than just reporting a null. Six deterministic arms, one variable at a time, paired bootstrap (2,000 resamples, seed 42) over the 55-question self-authored set:
+
+| Arm | Answered (answerable) | Correct refusal (unanswerable) | Token F1 | Mean rounds |
+|---|---:|---:|---:|---:|
+| A. shipped (single-shot) | 40.0% | 40.0% | 0.0364 | 0 |
+| B. + lexical plan (2 queries) | 40.0% | 40.0% | 0.0364 | 2.00 |
+| C. + sufficiency gate | 40.0% | 40.0% | 0.0364 | 1.05 |
+| D. + abstain on low coverage | 37.5% | 46.7% | 0.0337 | 1.05 |
+| F. feedback plan (PRF), forced round 2 | 37.5% | 40.0% | 0.0355 | 2.00 |
+
+Arm B doubles retrieval work and returns a **byte-identical** result (Δ F1 0.0000, CI [0, 0]): re-asking a lexically rewritten question retrieves the same chunks, so the extra round is pure latency. Feedback-driven expansion (arm F) does not rescue it (Δ F1 −0.0007, CI [−0.0021, 0.0000]). The abstain gate (arm D) shifts the operating point rather than improving quality — correct refusals +0.0182 (CI [0.0000, 0.0545]) against answered-rate −0.0182 (CI [−0.0545, 0.0000]); both intervals touch zero at n=40 answerable.
+
+Two claims survive, and one does not: *multi-round retrieval without information gain is pure cost*; *a lexical coverage gate trades answered-rate for refusal-rate, non-significantly at this n*; **not** *agentic retrieval improves grounded QA*. Term overlap is a weak sufficiency signal (mean 0.73, min 0.20) — the same lesson the SQuAD study recorded for citation containment. Next experiment swaps the sufficiency signal for a retrieval-score margin or cross-encoder score; the controller isolates exactly that variable. Full table, mechanism checks and limitations: [benchmarks/results/agentic-ablation.md](benchmarks/results/agentic-ablation.md).
+
 ### Grounded QA — SQuAD v2 sample (seed 7, 100 answerable + 100 unanswerable)
 
 | Generator | Retrieval R@5 | Containment | Token F1 | Citation gold acc. | Correct refusal | Over-refusal |
